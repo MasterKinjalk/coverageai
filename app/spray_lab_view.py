@@ -29,7 +29,7 @@ from coverageai.app_logic import (coverage_grid, coverage_vs_pressure, drift_vs_
                                   nozzle_pressure_bounds, pattern_overlap)
 from coverageai.config import spec
 from coverageai.contracts import Conditions, Setting
-from coverageai.units import gpa_to_lha
+from coverageai.units import gpa_to_lha, kmh_to_mph, mph_to_kmh
 
 _HTML_PATH = Path(__file__).resolve().parent / "static_spray_lab.html"
 _SEED = 7          # places droplets on the card and in the animation; it does not change any number
@@ -87,10 +87,10 @@ def lab_controls() -> tuple[Setting, Conditions, float]:
                    help="Dry, hot air makes small droplets evaporate faster.")
 
     ui.group("Sprayer and goal")
-    speed = st.slider("Travel speed (km/h)", float(r["travel_speed_kmh"][0]),
-                      float(r["travel_speed_kmh"][1]), step=0.5, format="%.1f",
-                      key=_default("lab_speed", 16.0),
-                      help="Driving faster spreads the same flow over more ground (lower rate per acre).")
+    lo_mph, hi_mph = (round(kmh_to_mph(float(v)) * 2.0) / 2.0 for v in r["travel_speed_kmh"])
+    speed_mph = st.slider("Travel speed (mph)", max(lo_mph, 4.0), hi_mph, step=0.5, format="%.1f",
+                          key=_default("lab_speed_mph", 10.0),
+                          help="Driving faster spreads the same flow over more ground (lower rate per acre).")
     height = st.slider("Boom height (m)", float(r["boom_height_m"][0]), float(r["boom_height_m"][1]),
                        step=0.01, format="%.2f", key=_default("lab_height", 0.50),
                        help="Height above the target. Higher booms give droplets more time in the air "
@@ -100,7 +100,8 @@ def lab_controls() -> tuple[Setting, Conditions, float]:
                        help="Share of the water-sensitive paper card that should turn blue. It does not "
                             "change the Good / Borderline / Poor class, which uses fixed limits.")
     u = Setting(fam, size, float(pressure))
-    x = sl.make_conditions(wind, sl.WIND_DIRECTIONS[wdir], temp, rh, speed, height)
+    x = sl.make_conditions(wind, sl.WIND_DIRECTIONS[wdir], temp, rh, mph_to_kmh(speed_mph),   # km/h inside (D36)
+                           height)
     return u, x, float(target)
 
 
@@ -140,7 +141,7 @@ def _chips(res: sl.LabResult) -> None:
               ("Wind", f"{c.wind_speed_ms:.1f} m/s, {_wind_name(c.wind_dir_deg)}"),
               ("Air", f"{c.temp_c:.1f} °C, {c.rh_pct:.0f} % humidity"),
               ("Boom", f"{c.boom_height_m:.2f} m"),
-              ("Speed", f"{c.travel_speed_kmh:.1f} km/h")])
+              ("Speed", f"{kmh_to_mph(c.travel_speed_kmh):.1f} mph")])
 
 
 def _kpis(res: sl.LabResult) -> None:

@@ -4,22 +4,25 @@ Closed-loop simulated pass: scenario -> selector -> simulator (hidden mismatch) 
 -> vision -> bias feedback.  All numbers come from the physics-informed simulator, so this
 is simulation-based evidence, not field validation.
 
-Page structure. Four views (the top tabs) follow one rule: the sidebar holds the inputs of the
+Page structure. Three views (the top tabs) follow one rule: the sidebar holds the inputs of the
 view on screen, with that view's one Run button at the top; the main area holds results only.
 
-- Field run: one run (``app_logic.PassResult`` in ``st.session_state``) feeds the KPI row, the
-  animated replay and the detail tabs under it. Pausing, clicking or scrubbing in the replay
-  selects that section in the "Section detail" tab.
+- Field run: the sidebar groups Weather Conditions, Machine setup (the fitted nozzle, target spray
+  rate, travel speed, pressure and boom height) and Model selection. A target rate always lets the
+  controller move pressure, speed and boom height (D42). One run (``app_logic.PassResult`` in
+  ``st.session_state``) feeds the live dashboard (``smooth_field_view``, its own timeline), the
+  tiled replay, the KPI row and the detail tabs under it. Pausing, clicking or scrubbing in the
+  tiled replay selects that section in the "Section detail" tab.
 - Compare strategies: every strategy on the same field, over one or more seeds.
 - Nozzle lab: one nozzle setting in ideal conditions (``spray_lab_view``); it updates as you type.
-- Operator console: the operator's nozzle, label rate and target speed; the same field sprayed with
-  that setting held and with the console moving pressure (speed follows, rate held) and boom height
-  (``operator_view``, logic in ``coverageai.operator_console``).
+
+Travel speeds are shown and entered in mph; the simulator and the selector work in km/h (D36).
 
 Only the view on screen is computed.
 """
 from __future__ import annotations
 
+import dataclasses
 import sys
 from pathlib import Path
 
@@ -34,9 +37,9 @@ import labels as L
 import ui
 from field_run_view import render_field_animation, section_picked
 from spray_lab_view import lab_controls, render_nozzle_lab
-from operator_view import op_controls, op_run_button, render_operator
+from smooth_field_view import render_smooth_field
 from coverageai import app_logic as al
-from coverageai import catalog, scenarios
+from coverageai import catalog, scenarios, units
 from coverageai.config import spec
 from coverageai.contracts import coverage_class, effective_boom_height_m, effective_speed_kmh
 from coverageai.units import gpa_to_lha
@@ -45,8 +48,8 @@ st.set_page_config(page_title="CoverageVision AI", page_icon=None, layout="wide"
                    initial_sidebar_state="expanded")
 ui.inject_css()
 
-FIELD, COMPARE, LAB, OPERATOR = "Field run", "Compare strategies", "Nozzle lab", "Operator console"
-VIEWS = (FIELD, COMPARE, LAB, OPERATOR)
+FIELD, COMPARE, LAB = "Field run", "Compare strategies", "Nozzle lab"
+VIEWS = (FIELD, COMPARE, LAB)
 REPLAY_HEIGHT = 740
 CARD_CACHE_SIZE = 6            # full-size cards kept for the section detail (about 10 MB each)
 
@@ -166,16 +169,19 @@ def loop_steps_html(res, k: int) -> str:
 
 PRESETS = scenarios.list_presets()
 MODELS = [m for m in al.MODEL_CHOICES if m != "mock"]     # the test stub is not an app option
-NOZZLES = ["auto", "free"] + [f"{f}-{z}" for f in catalog.families() for z in catalog.sizes(f)]
+# the fitted nozzle, held for the whole field (D35): catalog keys 'FAMILY-SIZE', shown by product code
+NOZZLE_BY_CODE = {catalog.nozzle_code(f, z): f"{f}-{z}" for f in catalog.families() for z in catalog.sizes(f)}
+NOZZLES = list(NOZZLE_BY_CODE)                   # product codes, e.g. TP6501, XR11004
+DEFAULT_NOZZLE = "TP6501"
 # widget key -> (URL parameter, default, allowed values); e.g. ?preset=hot_dry&policy=oracle
-# (also ?seed=, ?seeds= for the comparison, and cards / speed / boom = 0 or 1)
+# (also ?seed=, ?seeds= for the comparison, ?nozzle=TP6501, and cards / speed / boom = 0 or 1)
 CHOICES = {
     "in_preset": ("preset", "gusty_afternoon", PRESETS),
     "in_mismatch": ("mismatch", "med", al.MISMATCH_LEVELS),
     "in_policy": ("policy", "fast", al.APP_POLICIES),
     "in_model": ("model", "spray", MODELS),
     "in_verifier": ("verifier", "b0", al.VERIFIER_CHOICES),
-    "in_nozzle": ("nozzle", "auto", NOZZLES),
+    "in_nozzle": ("nozzle", DEFAULT_NOZZLE, NOZZLES),
     "in_forecast": ("forecast", "off", al.FORECAST_CHOICES),
     "in_feedback": ("feedback", al.default_feedback_choice(), al.FEEDBACK_CHOICES),   # D31: trained by default
 }
@@ -197,6 +203,8 @@ def init_state() -> None:
     for key, (name, default, allowed) in CHOICES.items():
         if key not in SS:
             v = QP.get(name, default)
+            if key == "in_nozzle":      # ?nozzle=TP6501, or the catalog key TP65-01
+                v = next((c for c, k in NOZZLE_BY_CODE.items() if k == v), v)
             SS[key] = v if v in allowed else default
     SS.setdefault("in_seed", _url_int("seed", 1, 0, 10_000))
     SS.setdefault("in_c_req", float(spec()["c_req_pct"]))
@@ -205,12 +213,19 @@ def init_state() -> None:
     SS.setdefault("in_speed", QP.get("speed", "0") == "1")
     SS.setdefault("in_boom", QP.get("boom", "0") == "1")
     SS.setdefault("in_calibrate", QP.get("calibrate", "1") != "0")     # D30: on by default in the app
+    # Machine setup of a field run (D34, D42); starting speed and boom height follow the scenario
+    sc = scenarios.get(SS["in_preset"])
+    SS.setdefault("in_target_gpa", 20.0)
+    SS.setdefault("in_gpa_tol", 5.0)
+    SS.setdefault("in_target_speed_mph", round(units.kmh_to_mph(sc.speed_kmh) * 2.0) / 2.0)
+    SS.setdefault("in_target_pressure", 40.0)
+    SS.setdefault("in_target_boom", float(round(sc.boom_height_m / 0.05) * 0.05))
     SS.setdefault("in_cmp_policies", ["open", "fast", "fast_slow", "oracle"])
     SS.setdefault("in_cmp_seeds", _url_int("seeds", 1, 1, 20))
     SS.setdefault("in_cmp_images", False)
     SS.setdefault("section", 1)          # section shown in "Section detail" (1-based, slider key)
     for key in list(SS.keys()):
-        if key == "section" or str(key).startswith(("in_", "lab_", "op_")):
+        if key == "section" or str(key).startswith(("in_", "lab_")):
             SS[key] = SS[key]
     for key, default in (("result", None), ("previous", None), ("run_id", 0), ("card_cache", {}),
                          ("compare", None), ("want_run", False), ("field_error", None),
@@ -230,31 +245,70 @@ def run_pass_cb() -> None:
 
 
 def run_inputs(view: str) -> dict:
-    """Sidebar inputs shared by Field run and Compare strategies. Returns their values."""
+    """Sidebar inputs shared by Field run and Compare strategies. Returns their values.
+
+    Field run groups them as Weather Conditions, Machine setup and Model selection (D34). Its
+    machine setup (fitted nozzle, target rate, speed, pressure, boom height) holds one nozzle for
+    the field and gives the controller a rate to hold (D35, D42). Compare strategies keeps the
+    nozzle choice only: it runs the single best nozzle strategy too, which cannot hold a rate."""
     v: dict = {}
-    ui.group("Field")
+    field = view == FIELD
+    ui.group("Weather Conditions" if field else "Field")
     v["preset"] = st.selectbox("Weather scenario", PRESETS, format_func=L.preset, key="in_preset",
                                help=scenarios.get(SS["in_preset"]).description)
-    v["mismatch"] = st.select_slider(
-        "Hidden surprises", al.MISMATCH_LEVELS, format_func=L.mismatch, key="in_mismatch",
-        help="How far reality departs from what the model expects: sudden gusts, the crop canopy "
-             "catching spray, worn nozzles. The model never sees these.")
-    v["seed"] = int(st.number_input(
-        "Random seed", min_value=0, max_value=10_000, step=1, key="in_seed",
-        help="Same number = same simulated field and weather, so runs can be repeated and compared."))
-    if view == COMPARE:
+    if field:
+        st.caption(scenarios.get(SS["in_preset"]).description)
+        ui.group("Machine setup")
+    else:
+        v["mismatch"] = st.select_slider(
+            "Hidden surprises", al.MISMATCH_LEVELS, format_func=L.mismatch, key="in_mismatch",
+            help="How far reality departs from what the model expects: sudden gusts, the crop canopy "
+                 "catching spray, worn nozzles. The model never sees these.")
+        v["seed"] = int(st.number_input(
+            "Random seed", min_value=0, max_value=10_000, step=1, key="in_seed",
+            help="Same number = same simulated field and weather, so runs can be repeated and compared."))
         v["n_seeds"] = int(st.slider(
             "Number of seeds", 1, 20, key="in_cmp_seeds",
             help="Each seed is a different random field. With 2 or more, the results are averaged "
                  "and shown with a 95% interval. Seeds run from the random seed upward."))
-    ui.group("Controller")
-    if view == FIELD:
+    one_setting = field and SS["in_policy"] == "best_fixed"
+    v["nozzle"] = NOZZLE_BY_CODE[st.selectbox(
+        "Nozzle", NOZZLES, key="in_nozzle", disabled=one_setting,
+        help="The nozzle fitted to the whole boom, by product code. It stays the same for the whole "
+             "field. Not used by the single best nozzle strategy, which picks its own.")]
+    if field:
+        v["target_gpa"] = float(st.slider(
+            "Target spray rate (gal/acre)", 1.0, 80.0, step=0.5, key="in_target_gpa",
+            help="The controller tries to stay within the tolerance set below. It widens the pressure "
+                 "and speed ranges as needed, and warns if the closest rate it can reach is still "
+                 "outside the tolerance."))
+        v["target_speed_mph"] = float(st.slider(
+            "Target travel speed (mph)", 5.0, 18.5, step=0.5, key="in_target_speed_mph",
+            help="Starting speed for the field. The controller tries within 25% of it first, then "
+                 "the full supported speed range if that is needed to reach the target rate."))
+        v["target_pressure"] = float(st.slider(
+            "Target pressure (psi)", 10.0, 115.0, step=5.0, key="in_target_pressure",
+            help="Starting pressure. The controller tries within 25% of it first, then the whole "
+                 "pressure range of the nozzle's chart if that is needed to reach the target rate."))
+        v["target_boom"] = float(st.slider(
+            "Starting boom height (m)", 0.30, 0.75, step=0.05, key="in_target_boom",
+            help="Starting height above the target. The controller may change it to help coverage "
+                 "and drift, inside the supported range and never so low that the spray fans stop "
+                 "overlapping. It does not change the spray rate."))
+        ui.group("Model selection")
+        v["seed"] = int(st.number_input(
+            "Random seed", min_value=0, max_value=10_000, step=1, key="in_seed",
+            help="Same number = same simulated field and weather, so runs can be repeated and compared."))
+        v["mismatch"] = st.select_slider(
+            "Hidden surprises", al.MISMATCH_LEVELS, format_func=L.mismatch, key="in_mismatch",
+            help="How far reality departs from what the model expects: sudden gusts, the crop canopy "
+                 "catching spray, worn nozzles. The model never sees these.")
         v["policy"] = st.selectbox("Control strategy", al.APP_POLICIES, format_func=L.policy,
                                    key="in_policy", help=L.POLICY_HELP)
     else:
+        ui.group("Controller")
         v["policies"] = st.multiselect("Control strategies", list(al.APP_POLICIES),
                                        format_func=L.policy_short, key="in_cmp_policies", help=L.POLICY_HELP)
-    one_setting = view == FIELD and v["policy"] == "best_fixed"
     poor_below = float(spec()["coverage_classes"]["marginal_min"])
     v["c_req"] = float(st.slider(
         "Target coverage (%)", poor_below, 50.0, step=0.5, format="%.1f", key="in_c_req",
@@ -264,13 +318,22 @@ def run_inputs(view: str) -> dict:
     v["lam"] = float(st.slider(
         "Priority: save water ↔ reduce drift", 0.0, 1.0, step=0.05, format="%.2f", key="in_lam",
         help="0 = mostly save water (less spray volume). 1 = mostly reduce drift. "
-             "Values between balance the two."))
-    v["nozzle"] = st.selectbox(
-        "Nozzle on the boom", NOZZLES, format_func=L.nozzle_choice, key="in_nozzle", disabled=one_setting,
-        help="A sprayer carries one nozzle for a whole field, so by default the model picks the "
-             "single best nozzle for this field and then only adjusts pressure. You can also name "
-             "the nozzle that is fitted, or let it change at every section (not possible on a real "
-             "boom; kept for experiments). Not used by the single best nozzle strategy.")
+             "Values between balance the two. With a target spray rate, the water side means "
+             "staying close to that rate."))
+    if field:
+        v["gpa_tol"] = float(st.slider(
+            "GPA target tolerance (%)", 0.0, 20.0, step=1.0, key="in_gpa_tol",
+            help="The controller tries to keep every section within this share of the target rate. "
+                 "If no setting can, the pass runs at the closest rate it can reach and the app warns."))
+        v["rate_control"] = v["policy"] != "best_fixed"
+        st.checkbox("Automatically adjust pressure, speed, and boom height", value=v["rate_control"],
+                    disabled=True,
+                    help="A target spray rate needs automatic machine adjustment. The controller moves "
+                         "pressure and speed to hold the rate, and boom height for coverage and drift. "
+                         "Off only for the single best nozzle strategy, which cannot hold a rate.")
+        if not v["rate_control"]:
+            st.info("The single best nozzle strategy picks its own nozzle and cannot hold a target "
+                    "spray rate. A pass does not run with this strategy.")
     ui.group("Model and card reader")
     v["model"] = st.selectbox("Coverage predictor", MODELS, format_func=L.model, key="in_model",
                               help="The model that predicts how much of the card a nozzle setting will cover.")
@@ -292,19 +355,19 @@ def run_inputs(view: str) -> dict:
                  "On: every card is drawn and read by the selected card reader.")) and image_reader
     uses_fc = view == COMPARE or v["policy"] in al.FORECAST_POLICIES
     with st.expander("Advanced controller options",
-                     expanded=bool(SS.get("adv_open")) or (not one_setting and (SS["in_speed"] or SS["in_boom"]))
+                     expanded=bool(SS.get("adv_open")) or (not field and (SS["in_speed"] or SS["in_boom"]))
                      or (uses_fc and SS["in_forecast"] != "off")
                      or SS["in_feedback"] != al.default_feedback_choice() or not SS["in_calibrate"]):
-        speed = st.checkbox(
-            "Let the controller change travel speed", key="in_speed", on_change=keep_advanced_open,
-            disabled=one_setting,
-            help="Besides the nozzle setting, the controller may drive up to 25% slower or faster "
-                 "(within limits). Not used by the single best nozzle strategy.")
-        boom = st.checkbox(
-            "Let the controller change boom height", key="in_boom", on_change=keep_advanced_open,
-            disabled=one_setting,
-            help="The controller may also raise or lower the boom (within 25% and the legal range, "
-                 "never so low that the spray fans stop overlapping). Lower booms drift less.")
+        speed = boom = False
+        if not field:       # in a field run the target rate already turns both on (D42)
+            speed = st.checkbox(
+                "Let the controller change travel speed", key="in_speed", on_change=keep_advanced_open,
+                help="Besides the nozzle setting, the controller may drive up to 25% slower or faster "
+                     "(within limits). Not used by the single best nozzle strategy.")
+            boom = st.checkbox(
+                "Let the controller change boom height", key="in_boom", on_change=keep_advanced_open,
+                help="The controller may also raise or lower the boom (within 25% and the legal range, "
+                     "never so low that the spray fans stop overlapping). Lower booms drift less.")
         fc = st.selectbox(
             "Wind forecast", list(al.FORECAST_CHOICES), format_func=L.forecast, key="in_forecast",
             on_change=keep_advanced_open, disabled=not uses_fc,
@@ -335,8 +398,8 @@ def run_inputs(view: str) -> dict:
                      "droplet group. Used by the Model + card feedback strategy; the learning "
                      "strategy keeps the running average.")
     # an option the strategy cannot use is passed as off, so the run record says what really ran
-    v["speed"] = bool(speed) and not one_setting
-    v["boom"] = bool(boom) and not one_setting
+    v["speed"] = bool(speed) or (field and v["rate_control"])
+    v["boom"] = bool(boom) or (field and v["rate_control"])
     v["forecast"] = fc if uses_fc else "off"
     v["feedback"] = fbk if uses_fb else "rule"
     v["calibrate"] = bool(calibrate) and can_calibrate
@@ -344,23 +407,39 @@ def run_inputs(view: str) -> dict:
 
 
 def field_inputs_table(v: dict) -> dict:
-    """Display name -> value of every input of a field run, for the run-to-run comparison."""
+    """Display name -> value of every input of a field run, for the run-to-run comparison. The
+    live dashboard reads its setup panel from these names (``smooth_field_view``)."""
     return {"Weather scenario": L.preset(v["preset"]), "Random seed": str(v["seed"]),
             "Hidden surprises": L.mismatch(v["mismatch"]), "Control strategy": L.policy(v["policy"]),
             "Target coverage (%)": f"{v['c_req']:g}", "Priority (0 water, 1 drift)": f"{v['lam']:g}",
             "Coverage predictor": L.model(v["model"]), "Card reader": L.verifier(v["verifier"]),
             "Card reader error corrected": "Yes" if v["calibrate"] else "No",
-            "Nozzle on the boom": ("Not used by this strategy" if v["policy"] == "best_fixed"
-                                   else L.nozzle_choice(v["nozzle"])),
-            "Controller changes travel speed": "Yes" if v["speed"] else "No",
-            "Controller changes boom height": "Yes" if v["boom"] else "No",
+            "Nozzle": ("Not used by this strategy" if v["policy"] == "best_fixed"
+                       else L.nozzle_choice(v["nozzle"])),
+            "Target spray rate (gal/acre)": f"{v['target_gpa']:g}",
+            "GPA target tolerance (%)": f"{v['gpa_tol']:g}",
+            "Target travel speed (mph)": f"{v['target_speed_mph']:g}",
+            "Target pressure (psi)": f"{v['target_pressure']:g}",
+            "Starting boom height (m)": f"{v['target_boom']:g}",
+            "Automatic machine adjustment": "On" if v["rate_control"] else "Off",
             "Wind forecast": L.forecast(v["forecast"]),
             "Card feedback": L.feedback_choice(v["feedback"])}
 
 
 def controller_options(v: dict) -> dict:
-    return dict(speed_control=v["speed"], boom_control=v["boom"], forecaster=v["forecast"],
+    opts = dict(speed_control=v["speed"], boom_control=v["boom"], forecaster=v["forecast"],
                 fixed_nozzle=v["nozzle"], feedback_model=v["feedback"])
+    if v.get("rate_control"):   # field run: hold the target rate (D42)
+        opts.update(target_gpa_gal_acre=v["target_gpa"], gpa_tolerance_frac=v["gpa_tol"] / 100.0,
+                    pressure_control=True, pressure_target_psi=v["target_pressure"])
+    return opts
+
+
+def field_conditions(v: dict) -> list:
+    """The scenario's sections, started at the machine setup's travel speed and boom height."""
+    speed_kmh = units.mph_to_kmh(v["target_speed_mph"])
+    return [dataclasses.replace(x, travel_speed_kmh=float(speed_kmh), boom_height_m=float(v["target_boom"]))
+            for x in cached_conditions(v["preset"], v["seed"])]
 
 
 # ------------------------------------------------------------------ field run
@@ -373,10 +452,15 @@ def run_field_pass(modules, v: dict) -> None:
         frac = min(1.0, done / max(total, 1))
         bar.progress(frac, text=f"Running the pass ... {100 * frac:.0f}%")
 
+    if not v["rate_control"]:   # best_fixed: it cannot hold the target rate (D42)
+        bar.empty()
+        SS["field_error"] = ("No pass was run because the single best nozzle strategy cannot enforce "
+                             "the requested GPA target. Choose another strategy.")
+        return
     try:
         # same_field: the replayed pass of the learning strategy runs on this seed's field, as in
         # the Compare view, so a run here and a row there are the same experiment
-        new = al.run_pass_wrapper(modules, cached_conditions(v["preset"], v["seed"]), v["policy"], v["seed"],
+        new = al.run_pass_wrapper(modules, field_conditions(v), v["policy"], v["seed"],
                                   v["mismatch"], v["c_req"], v["lam"], capture_cards=v["cards"],
                                   progress=tick, same_field=True, explain_feedback=True,
                                   **controller_options(v))
@@ -396,7 +480,8 @@ def run_field_pass(modules, v: dict) -> None:
 def field_cfg(v: dict) -> tuple:
     """What a field run depends on. "Show paper cards" is a display choice and is not part of it."""
     return (v["preset"], v["seed"], v["mismatch"], v["policy"], v["c_req"], v["lam"], v["model"],
-            v["verifier"], v["speed"], v["boom"], v["forecast"], v["nozzle"], v["feedback"], v["calibrate"])
+            v["verifier"], v["speed"], v["boom"], v["forecast"], v["nozzle"], v["feedback"], v["calibrate"],
+            v["target_gpa"], v["gpa_tol"], v["target_speed_mph"], v["target_pressure"], v["target_boom"])
 
 
 def feedback_effect_text(s: dict) -> str:
@@ -474,8 +559,9 @@ def render_section_detail(res: al.PassResult) -> None:
             f'<tr><td>Wind</td><td>{x.wind_speed_ms:.1f} m/s, {rel:+.0f}° from the driving direction</td></tr>'
             f'<tr><td>Crosswind</td><td>{d.u_cross_ms:+.1f} m/s (headwind {d.u_along_ms:+.1f})</td></tr>'
             f'<tr><td>Air</td><td>{x.temp_c:.1f} °C, {x.rh_pct:.0f}% humidity</td></tr>'
-            f'<tr><td>Travel speed</td><td>{effective_speed_kmh(x, lg.u):.1f} km/h'
-            + (f' (field {x.travel_speed_kmh:.1f}, set by controller)' if lg.u.travel_speed_kmh is not None else '')
+            f'<tr><td>Travel speed</td><td>{units.kmh_to_mph(effective_speed_kmh(x, lg.u)):.1f} mph'
+            + (f' (field {units.kmh_to_mph(x.travel_speed_kmh):.1f}, set by controller)'
+               if lg.u.travel_speed_kmh is not None else '')
             + '</td></tr>'
             f'<tr><td>Boom height</td><td>{effective_boom_height_m(x, lg.u):.2f} m'
             + (f' (field {x.boom_height_m:.2f}, set by controller)' if lg.u.boom_height_m is not None else '')
@@ -554,21 +640,47 @@ def render_section_detail(res: al.PassResult) -> None:
             st.caption("The reading comes from the simulated sensor, not from this picture.")
 
 
+def rate_warning(res: al.PassResult, kp: dict) -> str | None:
+    """The warning shown when the pass did not hold the target spray rate in every section (D42)."""
+    inputs = res.meta.get("inputs", {})
+    if "Target spray rate (gal/acre)" not in inputs:
+        return None
+    target = float(inputs["Target spray rate (gal/acre)"])
+    tol = float(inputs.get("GPA target tolerance (%)", 5.0)) / 100.0
+    unreachable = res.meta.get("gpa_unreachable_sections", [])
+    if unreachable:
+        details = "; ".join(
+            f"section {item['section']} (closest {item['closest_gpa']:.1f} gal/acre)"
+            if item["closest_gpa"] is not None else f"section {item['section']} (no setting)"
+            for item in unreachable[:5])
+        if len(unreachable) > 5:
+            details += f"; {len(unreachable) - 5} more"
+        return (f"Automatic pressure, speed and boom adjustment could not reach the target rate "
+                f"({target:.1f} gal/acre within {tol:.0%}) in {len(unreachable)} section(s). The pass "
+                f"ran at the closest available rates: {details}. Average rate: "
+                f"{kp['mean_gpa']:.1f} gal/acre.")
+    misses = sum(abs(lg.derived.app_rate_gpa - target) > target * tol + 1e-9 for lg in res.logs)
+    if misses:
+        return (f"The spray rate was outside {tol:.0%} of the target ({target:.1f} gal/acre) in "
+                f"{misses} of {res.n} sections. Average rate: {kp['mean_gpa']:.1f} gal/acre.")
+    return None
+
+
 def render_field(res: al.PassResult, show_cards: bool) -> None:
     kp = al.compute_kpis(res.logs, res.c_req)
     recs = al.recommendation_frame(res)
     dec = al.decision_frame(res)
-    ui.kpi_row([
-        ("Sections on target", f"{kp['n_met']} / {kp['n']}", f"{100 * kp['frac_met']:.0f}% by actual coverage"),
-        ("Average coverage", f"{kp['mean_cov']:.1f}", "%", f"card reading {kp['mean_meas']:.1f}%"),
-        ("Spray volume", f"{kp['mean_gpa']:.1f}", "gal/acre", f"{gpa_to_lha(kp['mean_gpa']):.0f} L/ha"),
-        ("Drift", f"{100 * kp['mean_drift']:.1f}", "%", "of sprayed volume"),
-        ("Needs re-spraying", f"{kp['n_retreat']}", "sections with a poor card"),
-        ("Recommendations", f"{len(recs)}", "cards below target"),
-    ])
+    dec["speed_mph"] = dec.pop("speed_kmh").map(units.kmh_to_mph)      # display in mph (D36)
+    inputs = res.meta.get("inputs", {})
+    st.subheader("Field run dashboard")
+    st.caption("Play the dashboard to see the sprayer cross the field. The conditions, the "
+               "correction panel and the machine readouts follow it. It has its own timeline; the "
+               "colours between sections are a visual blend of the simulated section results.")
+    render_smooth_field(res, res.c_req, height=560)
     if show_cards and res.cards is None:
         with st.spinner("Drawing the paper cards ..."):
             al.ensure_cards(res)
+    st.subheader("Field coverage replay")
     SS["section"] = int(np.clip(SS["section"], 1, res.n))
     picked = section_picked()           # the replay reports a pause, click or scrub
     if picked is not None:
@@ -576,6 +688,20 @@ def render_field(res: al.PassResult, show_cards: bool) -> None:
     render_field_animation(res, res.c_req, height=REPLAY_HEIGHT, cards=show_cards)
     if show_cards and res.cards is None:
         st.caption(res.meta.get("cards_note") or "The paper cards could not be drawn for this run.")
+    rate_sub = (f"target {float(inputs['Target spray rate (gal/acre)']):.1f} "
+                f"± {float(inputs.get('Spray rate tolerance (%)', 5.0)):g}%"
+                if "Target spray rate (gal/acre)" in inputs else f"{gpa_to_lha(kp['mean_gpa']):.0f} L/ha")
+    ui.kpi_row([
+        ("Sections on target", f"{kp['n_met']} / {kp['n']}", f"{100 * kp['frac_met']:.0f}% by actual coverage"),
+        ("Average coverage", f"{kp['mean_cov']:.1f}", "%", f"card reading {kp['mean_meas']:.1f}%"),
+        ("Spray volume", f"{kp['mean_gpa']:.1f}", "gal/acre", rate_sub),
+        ("Drift", f"{100 * kp['mean_drift']:.1f}", "%", "of sprayed volume"),
+        ("Needs re-spraying", f"{kp['n_retreat']}", "sections with a poor card"),
+        ("Recommendations", f"{len(recs)}", "cards below target"),
+    ])
+    warn = rate_warning(res, kp)
+    if warn:
+        st.warning(warn)
 
     n_chg = int((dec["changed"] != "").sum())
     passes = res.meta.get("passes") if res.policy == "fast_slow" else None
@@ -595,7 +721,7 @@ def render_field(res: al.PassResult, show_cards: bool) -> None:
     with t_chg:
         chg = dec[dec["changed"] != ""]
         if len(chg):
-            cols = ["section", "changed", "nozzle", "pressure_psi", "speed_kmh", "boom_height_m",
+            cols = ["section", "changed", "nozzle", "pressure_psi", "speed_mph", "boom_height_m",
                     "wind_ms", "predicted_cov", "after_feedback_cov", "card_cov"]
             st.dataframe(chg[cols].rename(columns=L.DECISION_COLS).style.format(
                 {L.DECISION_COLS[c]: f for c, f in L.DECISION_FMT.items() if c in cols}),
@@ -638,6 +764,12 @@ def render_field(res: al.PassResult, show_cards: bool) -> None:
         t1.altair_chart(charts.coverage_timeseries(ts, res.c_req, cc["marginal_min"], cc["acceptable_min"],
                                                    res.n, mark=k), width="stretch")
         t2.altair_chart(charts.bias_chart(ts, res.n, mark=k), width="stretch")
+        drift = pd.DataFrame({"k": [lg.k + 1 for lg in res.logs],
+                              "predicted": [100.0 * lg.pred.drift_frac for lg in res.logs],
+                              "simulated": [100.0 * lg.outcome.drift_frac for lg in res.logs]})
+        st.altair_chart(charts.drift_timeseries(drift, res.n, mark=k), width="stretch")
+        st.caption("Drift the model predicted and the simulated drift loss, as a share of the "
+                   "sprayed volume. Both are simulation results, not field measurements.")
         basis = al.feedback_basis(res)
         if basis and basis[0]["uses_feedback"]:
             st.markdown("**What a correction is based on.** " + al.feedback_rule_text(res))
@@ -753,9 +885,6 @@ with st.sidebar:
     top = st.container()         # the view's Run button and status line sit above its inputs
     if view == LAB:
         lab_u, lab_x, lab_target = lab_controls()
-    elif view == OPERATOR:
-        v = op_controls()
-        modules, err = get_modules(v["model"], v["verifier"], v["calibrate"])
     else:
         v = run_inputs(view)
         modules, err = get_modules(v["model"], v["verifier"], v["calibrate"])
@@ -776,8 +905,6 @@ with st.sidebar:
             cmp0 = SS["compare"]
             if cmp0 is not None and cmp0["cfg"] != compare_cfg(v):
                 st.caption(":orange[Inputs changed since this comparison. Press Run comparison to update.]")
-        elif view == OPERATOR:
-            op_run_button(modules, v)
         if err:
             st.error(f"{L.model(v['model'])} with {L.verifier(v['verifier'])} could not be loaded "
                      f"({err}). Choose another predictor or card reader.")
@@ -801,7 +928,5 @@ with body:
             run_comparison(modules, v)
             st.rerun()
         render_compare()
-    elif view == OPERATOR:
-        render_operator(modules, v)
     else:
         render_nozzle_lab(lab_u, lab_x, lab_target)

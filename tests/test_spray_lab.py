@@ -230,7 +230,7 @@ def test_ui_smoke_no_run_button():
     assert not at.button
     labels = {w.label for w in [*at.selectbox, *at.slider]}
     assert {"Nozzle type", "Nozzle size", "Pressure (psi)", "Wind speed (m/s)", "Wind direction",
-            "Air temperature (°C)", "Relative humidity (%)", "Travel speed (km/h)",
+            "Air temperature (°C)", "Relative humidity (%)", "Travel speed (mph)",
             "Boom height (m)", "Target coverage (%)"} <= labels
     assert not at.warning and not at.info
     at.slider(key="lab_wind").set_value(6.0).run()

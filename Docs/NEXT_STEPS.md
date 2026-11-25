@@ -52,6 +52,34 @@ pending inputs left. The only open criterion is the real-card one, blocked by da
 * Reader timing re-measured with the same protocol on the desktop CPU (`results/b1_idle_retime.json`): B1 p95 0.52 s, B0 p95 0.15 s. The <= 2 s laptop criterion is met by the earlier busy-laptop measurement (B1 p95 1.09 s, an upper bound for that laptop); the desktop number is not a laptop number.
 * Final report filled with both inputs (`APP_CHECK`, `B1_IDLE_RETIME` in `reports/final/build.py`); no PENDING boxes remain.
 
+## Changes on main since 2026-11-10 (teammate, PR #3; renumbered D34-D44)
+
+* The Field run sidebar groups Weather Conditions, Machine setup, and Model selection. Random
+  seed and real-world surprises are under Model selection. The Nozzle selector lists physical
+  catalog nozzles by product code and defaults to TP6501; a GPA target always enables automatic
+  pressure/speed/boom adjustment. GPA tolerance remains a per-section goal: if no setting is within
+  tolerance, the pass runs at the closest available rates and warns (D42 supersedes D40-D41's
+  infeasible-pass block). XR is labeled
+  XR110 and retains its current simulation data. These app changes have not been evaluated across
+  seeds.
+* The Field run tab now shows a mockup-inspired dashboard above a separate simulated replay:
+  setup summaries at left, a smooth field animation in the center, correction at right, and four
+  round readouts. One browser timeline drives the moving sprayer and updates the dashboard values;
+  the original tiled replay remains below on its own timeline (D37-D38). Parameter controls remain
+  in the sidebar. This presentation change has not been tested for operator usability or
+  small-screen layouts.
+* The smooth dashboard starts at 1×. Four circular readouts show the selected pressure, speed,
+  application rate and boom height for the current section, with the difference from each sidebar
+  target. Coverage and its comparison to the goal remain in the correction panel (D43).
+* GPA selection preflights every section. It first searches the 25% pressure/speed bands, then
+  expands to the selected nozzle guide's full pressure range and legal speed range. If no setting
+  meets the tolerance, the pass runs at the closest available rates and warns; pressure, speed and
+  boom-height controls are enabled whenever a target is set. Unsupported mock and best-fixed modes
+  remain blocked because they cannot enforce GPA (D42).
+* The 2026-11-18 rebuild refreshed `reports/final/final_report.html` and
+  `results/scorecard.md` with the prior machine setup/dashboard description. The PDF was not
+  regenerated because Edge is unavailable in this environment.
+
 ## Still open
 
 0. **Fixed-rate mode, open checks (D32).**
@@ -91,6 +119,11 @@ pending inputs left. The only open criterion is the real-card one, blocked by da
     * Display names are still defined in three places (`app/labels.py`, `field_anim.py`, `spray_lab.py`).
     * With the noisy reader, a replayed card is read twice (`integration.NoisyVerifier` has no `measure_full`). `replay_card` and `render_cards` copy the simulator without taking the stack lock.
     * With "Read card images" off, Compare strategies gives the strategies the true coverage as the card reading. The page says so, but those rows are then not the Field run's experiment for an image reader.
+12. **After the 2026-11-24 merge of main (D45).**
+    * The Operator console view is gone from the app; its library code (`operator_console.py`, `rate_control.py`, `rate_lock`) is unused by the app. Remove it, or bring back a view, by a logged decision.
+    * Two fixed-rate mechanisms now exist in the selector (`rate_lock` and `target_gpa_gal_acre`). Compare them on the same seeds, or keep one.
+    * The Field run with a target rate has no multi-seed evaluation. Compare strategies has no target rate.
+    * The README media and `reports/final/build.py` (`APP_CHECK`) describe the layout before the merge.
 
 ## Rebuilding the final report
 

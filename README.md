@@ -62,9 +62,11 @@ Every section leaves a rendered water-sensitive paper card (scanner or phone-cam
 
 Start it with `uv run --no-sync streamlit run app/main.py` and open http://localhost:8501. The first page load runs one pass with the defaults (trained model, classic image analysis, paper cards on), which takes about 15 to 20 s. Pick **Perfect reading** as the card reader for runs of about a second.
 
-Four views, picked with the tabs at the top: **Field run**, **Compare strategies**, **Nozzle lab** and **Operator console**. One rule holds for all four (decisions D23, D32): the sidebar holds the inputs of the view on screen with its one Run button on top, and the main area holds results. Only the view on screen is computed, and inputs keep their values when you change view. When an input changes after a run, a line under the Run button says so; the results on screen stay those of the last run until you press it again.
+Three views, picked with the tabs at the top: **Field run**, **Compare strategies** and **Nozzle lab**. One rule holds for all three (decision D23): the sidebar holds the inputs of the view on screen with its one Run button on top, and the main area holds results. Only the view on screen is computed, and inputs keep their values when you change view. When an input changes after a run, a line under the Run button says so; the results on screen stay those of the last run until you press it again.
 
 The **Field run** view has these parts, top to bottom:
+
+* The live dashboard (decisions D37, D38): conditions, the machine setup and the spray setup on the left, a correction panel on the right, and in the centre an animated sprayer that crosses the field and reveals the simulated coverage. Five round readouts show the pressure, speed, rate, boom height and card coverage of the section, each with its difference from the target (D43, D44). It has its own play, speed and scrub controls and starts at 1x (D39). The colours between sections are a visual blend, not model output.
 
 * Run-level results in one row.
 * One animated replay. The field map, the water-sensitive paper card of the section being sprayed (with the outline the card reader found), and the coverage, weather, drift and feedback panels all move on one timeline. Play, speed and scrub controls sit above it. `?cards=0` turns the card pictures off.
@@ -75,9 +77,9 @@ The **Field run** view has these parts, top to bottom:
 
 **Nozzle lab** shows one nozzle setting in ideal conditions (no gusts, canopy or wear): the droplet animation, coverage against pressure, drift against crosswind, and the droplet sizes. It updates as you change an input.
 
-**Operator console** (decision D32) is the view an operator would use. You set the nozzle, the application rate (gal/acre, a label rate held within +-5 %) and the travel speed; the starting pressure follows from those three. The console then holds the nozzle and the rate and changes only pressure (the speed follows so the rate stays the same) and boom height, to keep every card at or above 30 %. It runs your setting held for the whole field and the console adjusting it on the same field, and shows both, the field replay, what to change, and which nozzle to switch to when 30 % cannot be reached at this rate. URL presets: `?op_nozzle=ULD-04&op_rate=15&op_speed=16&op_reader=noisy&op_boom=0`.
+The Field run sidebar groups the inputs into **Weather Conditions**, **Machine setup** and **Model selection** (D34, D35). Machine setup sets the nozzle, the target spray rate (gal/acre), the target travel speed in mph, the pressure and the starting boom height. Travel speed is entered and shown in mph in every view; the simulator works in km/h and wind stays in m/s (D36). A target rate always lets the controller move pressure, speed and boom height (D42): it first tries settings within 25 % of the pressure and speed setpoints, then the nozzle's whole pressure chart and the legal speed range. Boom height can change for coverage and drift but does not change the rate. If no setting is within the tolerance, the pass runs at the closest rate it can reach and the app warns; it does not claim the target was met. The single best nozzle strategy cannot hold a rate, so a field run with it is blocked.
 
-The sidebar item **Nozzle on the boom** follows what a real sprayer does. By default the model picks one nozzle for the whole field and only the pressure varies (decision D19). You can name a specific nozzle instead. "Any nozzle, section by section" is kept for experiments only. An option the chosen strategy cannot use (for example a wind forecast with the single best nozzle strategy) is greyed out and recorded as off. Under **Advanced controller options**, **Card feedback** switches the correction from the running average to a trained model; the rows under the card then say "trained model, N earlier cards" with the last and average card error. The target coverage slider starts at 15 %: a card below that is classed Poor and flagged for re-spraying whatever the target.
+The **Nozzle** selector lists the catalog nozzles by product code and holds the chosen nozzle for the whole field; it defaults to **TP6501**. Examples: `TP6501`, `ULDQ2006`, `PS3DQ0004`, `XR11004`, `DGX4003`. The XR simulation stays on its 110-degree catalog data. Compare strategies uses the same nozzle with no target rate.
 
 Inputs can be preset in the URL, for example `http://localhost:8501/?preset=hot_dry&mismatch=high&policy=fast&verifier=perfect`:
 
@@ -89,9 +91,9 @@ Inputs can be preset in the URL, for example `http://localhost:8501/?preset=hot_
 | `policy` | `open`, `fast`, `fast_slow`, `oracle`, `oracle_card`, `best_fixed` |
 | `model` | `spray` (trained model), `oracle_nominal` (ideal physics) |
 | `verifier` | `perfect`, `noisy`, `b0` (classic image analysis), `b1` (U-Net) |
-| `nozzle` | `auto`, `free`, or a nozzle such as `XR-04` |
+| `nozzle` | a product code such as `TP6501` or `XR11004` |
 | `cards` | `1` or `0` (paper cards in the replay) |
-| `speed`, `boom` | `1` or `0` (let the controller change travel speed, boom height) |
+| `speed`, `boom` | `1` or `0` (Compare strategies: let the controller change travel speed, boom height) |
 | `forecast` | `off`, `last`, `ewma`, `ar1`, `ar1+gust` |
 | `feedback` | `rule` (running average), `xgboost`, `lightgbm` (trained feedback models, D29) |
 | `seeds` | 1 to 20 (Compare strategies) |
@@ -120,7 +122,7 @@ All numbers are simulator-internal. Brackets are 95 % paired-bootstrap CIs over 
 
 A trained feedback model (decision D29, opt-in) can replace the running average that corrects the coverage model from the cards. On evaluation seeds 0 to 19 it cuts the error after feedback from 5.23 to 5.11 pp (the floor set by card randomness is 4.84) and raises sections on target from 93.0 % to 95.1 % [+1.3, +2.9 pp], at +0.24 gal/acre and +0.36 pp drift with one nozzle held. About half of that gain is the model being more cautious. A bigger XGBoost model gave the same result as a small LightGBM one. Details: [`results/feedback_model_closed_loop.md`](results/feedback_model_closed_loop.md).
 
-Not everything worked. The wind forecaster, boom-height control and the hybrid physics + ML predictor were evaluated and not adopted, and accuracy on real cards is untested because the annotated real-card set is restricted. The negative results are listed in [`results/scorecard.md`](results/scorecard.md).
+Not everything worked. The wind forecaster, boom-height control and the hybrid physics + ML predictor were evaluated and not adopted, and accuracy on real cards is untested because the annotated real-card set is restricted. The Field run workflow with a target spray rate (D42) has not been evaluated across seeds. The negative results are listed in [`results/scorecard.md`](results/scorecard.md).
 
 ## Setup
 
@@ -238,11 +240,11 @@ src/coverageai/      library
   recommend.py       operator recommendations: which of pressure, speed and boom height to change (D20)
   physics/           first-order spray physics: droplets, evaporation, drift, coverage
 app/                 Streamlit app
-  main.py            the four views: sidebar inputs, run flow, layout
+  main.py            the three views: sidebar inputs, run flow, layout
   ui.py              shared look: stylesheet, KPI tiles, badges, group labels
   field_run_view.py  animated field replay, and the listener that reports a picked section
   spray_lab_view.py  Nozzle lab view (controls and results)
-  operator_view.py   Operator console view (controls and results)
+  smooth_field_view.py   live Field run dashboard (its own timeline, D37, D38)
   static_spray_lab.html   droplet animation page embedded by the Nozzle lab
   charts.py          Altair chart builders
   labels.py          plain-English display names

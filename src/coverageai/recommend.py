@@ -32,9 +32,10 @@ import numpy as np
 from coverageai.config import spec
 from coverageai.contracts import (Conditions, Derived, Setting, effective_boom_height_m,
                                   effective_speed_kmh)
+from coverageai.units import kmh_to_mph
 
 KNOBS = ("pressure", "speed", "boom_height")
-UNITS = {"pressure": "psi", "speed": "km/h", "boom_height": "m", "pressure_at_rate": "psi"}
+UNITS = {"pressure": "psi", "speed": "mph", "boom_height": "m", "pressure_at_rate": "psi"}
 RATE_KNOBS = ("pressure_at_rate", "boom_height")      # controls in fixed-rate mode (speed follows pressure)
 STEPS = {"pressure": 5.0, "speed": 1.0, "boom_height": 0.05,      # size of one recommended step
          "pressure_at_rate": 5.0}
@@ -74,12 +75,16 @@ class Adjustment:
         up, down = _VERBS[self.knob]
         if self.knob == "pressure_at_rate":
             s = (f"{up if self.delta > 0 else down} to {self.proposed:.0f} psi and speed to "
-                 f"{self.speed_proposed:.1f} km/h (rate held at {self.rate_gpa:.1f} gal/acre)")
+                 f"{kmh_to_mph(self.speed_proposed):.1f} mph (rate held at {self.rate_gpa:.1f} gal/acre)")
             if effect:
                 s += f": coverage about {self.expected_cov:.0f}% ({self.gain_pp:+.1f} pp)"
             return s
-        s = (f"{up if self.delta > 0 else down} {self.current:.{nd}f} to {self.proposed:.{nd}f} "
-             f"{self.unit} ({self.delta:+.{nd}f} {self.unit})")
+        current, proposed = self.current, self.proposed
+        if self.knob == "speed":
+            current, proposed = kmh_to_mph(current), kmh_to_mph(proposed)
+        delta = proposed - current
+        s = (f"{up if self.delta > 0 else down} {current:.{nd}f} to {proposed:.{nd}f} "
+             f"{self.unit} ({delta:+.{nd}f} {self.unit})")
         if effect:
             s += f": coverage about {self.expected_cov:.0f}% ({self.gain_pp:+.1f} pp)"
         return s

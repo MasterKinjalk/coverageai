@@ -51,26 +51,32 @@ lock file over the CUDA build. The repo path has a space: quote it. `pyproject.t
 - `recommend.py`: operator advice (which of pressure, speed, boom height to change, D20).
 - `rate_control.py`: fixed application rate (D32). With nozzle and gal/acre fixed, speed follows
   pressure; `ConstrainedSelector.rate_lock` (needs `nozzle_lock`) and `recommend(rate_lock=)` use
-  it; `alternative_nozzles` ranks other tips at the same rate. Opt-in, off by default.
+  it; `alternative_nozzles` ranks other tips at the same rate. Opt-in, off by default. Since the
+  merge of main (D45) no app view uses it; `operator_console.py` is library code only.
+- Target spray rate (D34, D40-D42): `ConstrainedSelector(target_gpa_gal_acre=, pressure_target_psi=)`
+  and `run_pass_wrapper(target_gpa_gal_acre=)` search pressure, speed and boom grids in widening
+  bands and fall back to the closest rate (`meta["gpa_unreachable_sections"]`). The app's Field run
+  always sets it. It cannot be combined with `rate_lock`. Opt-in in the library, off by default.
 - App: `app_logic.py` is all non-UI logic and returns one `PassResult` per run.
   `field_anim.py` turns it into the replay payload; `app/field_run_view.py` is the canvas
   (plain JS in a Python string); `app/main.py` is widgets and layout only; `app/ui.py` is the
   shared look (stylesheet, KPI tiles, badges); `app/labels.py` holds every display name;
-  `spray_lab.py` + `app/spray_lab_view.py` are the Nozzle lab view; `operator_console.py` +
-  `app/operator_view.py` are the Operator console (D32); `stats.py` holds the
+  `spray_lab.py` + `app/spray_lab_view.py` are the Nozzle lab view; `app/smooth_field_view.py`
+  is the live Field run dashboard (D37, D38, its own timeline); `stats.py` holds the
   bootstrap helpers used by the multi-seed comparison.
-- App layout (D23, D32): four views (Field run, Compare strategies, Nozzle lab, Operator
-  console). The sidebar holds the inputs of the view on screen with its one Run button on top;
-  the main area holds results.
-  Only the open view is computed.
+- App layout (D23, D45): three views (Field run, Compare strategies, Nozzle lab). The sidebar
+  holds the inputs of the view on screen with its one Run button on top; the main area holds
+  results. Field run's sidebar is Weather Conditions, Machine setup, Model selection (D34).
+  Only the open view is computed. Travel speed is shown and entered in mph, km/h inside (D36).
+  Nozzles are shown by product code (`catalog.nozzle_code`, D35).
 
 ## Rules that are easy to break
 
 1. **New controller features are opt-in and default off.** With them off, results must not
    change. `tests/test_defaults_golden.py` pins 11 default runs by digest; if it fails you
    changed default behaviour. Regenerate the digests only after a deliberate, logged decision.
-   The app is the one place where a default may differ: it holds one nozzle per field (D19),
-   holds the rate in the Operator console only (D32),
+   The app is the one place where a default may differ: it holds one named nozzle per field
+   (D19, D35, default TP6501), holds a target spray rate in the Field run (D42),
    removes the card reader's known error (D30) and uses the trained card feedback for the
    "Model + card feedback" strategy (D31). `app_logic.default_feedback_choice()` and the
    `in_calibrate` widget are the only places that turn those on.
