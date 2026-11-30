@@ -173,6 +173,7 @@ MODELS = [m for m in al.MODEL_CHOICES if m != "mock"]     # the test stub is not
 NOZZLE_BY_CODE = {catalog.nozzle_code(f, z): f"{f}-{z}" for f in catalog.families() for z in catalog.sizes(f)}
 NOZZLES = list(NOZZLE_BY_CODE)                   # product codes, e.g. TP6501, XR11004
 DEFAULT_NOZZLE = "TP6501"
+CMP_NOZZLES = ["auto"] + NOZZLES                 # Compare strategies: model-picked by default (D46)
 # widget key -> (URL parameter, default, allowed values); e.g. ?preset=hot_dry&policy=oracle
 # (also ?seed=, ?seeds= for the comparison, ?nozzle=TP6501, and cards / speed / boom = 0 or 1)
 CHOICES = {
@@ -223,6 +224,7 @@ def init_state() -> None:
     SS.setdefault("in_cmp_policies", ["open", "fast", "fast_slow", "oracle"])
     SS.setdefault("in_cmp_seeds", _url_int("seeds", 1, 1, 20))
     SS.setdefault("in_cmp_images", False)
+    SS.setdefault("in_cmp_nozzle", "auto")
     SS.setdefault("section", 1)          # section shown in "Section detail" (1-based, slider key)
     for key in list(SS.keys()):
         if key == "section" or str(key).startswith(("in_", "lab_")):
@@ -272,10 +274,19 @@ def run_inputs(view: str) -> dict:
             help="Each seed is a different random field. With 2 or more, the results are averaged "
                  "and shown with a 95% interval. Seeds run from the random seed upward."))
     one_setting = field and SS["in_policy"] == "best_fixed"
-    v["nozzle"] = NOZZLE_BY_CODE[st.selectbox(
-        "Nozzle", NOZZLES, key="in_nozzle", disabled=one_setting,
-        help="The nozzle fitted to the whole boom, by product code. It stays the same for the whole "
-             "field. Not used by the single best nozzle strategy, which picks its own.")]
+    if field:
+        v["nozzle"] = NOZZLE_BY_CODE[st.selectbox(
+            "Nozzle", NOZZLES, key="in_nozzle", disabled=one_setting,
+            help="The nozzle fitted to the whole boom, by product code. It stays the same for the whole "
+                 "field. Not used by the single best nozzle strategy, which picks its own.")]
+    else:   # its own choice (D46): a tip that reaches no target makes every strategy alike
+        code = st.selectbox(
+            "Nozzle", CMP_NOZZLES, key="in_cmp_nozzle", format_func=L.nozzle_choice,
+            help="One nozzle is held for each field. By default the model picks it for that field, "
+                 "so every strategy has settings that can reach the target. A nozzle too small or "
+                 "too large for the target leaves the strategies nothing to choose between. Not used "
+                 "by the single best nozzle strategy, which picks its own.")
+        v["nozzle"] = NOZZLE_BY_CODE.get(code, code)
     if field:
         v["target_gpa"] = float(st.slider(
             "Target spray rate (gal/acre)", 1.0, 80.0, step=0.5, key="in_target_gpa",
@@ -689,7 +700,7 @@ def render_field(res: al.PassResult, show_cards: bool) -> None:
     if show_cards and res.cards is None:
         st.caption(res.meta.get("cards_note") or "The paper cards could not be drawn for this run.")
     rate_sub = (f"target {float(inputs['Target spray rate (gal/acre)']):.1f} "
-                f"± {float(inputs.get('Spray rate tolerance (%)', 5.0)):g}%"
+                f"± {float(inputs.get('GPA target tolerance (%)', 5.0)):g}%"
                 if "Target spray rate (gal/acre)" in inputs else f"{gpa_to_lha(kp['mean_gpa']):.0f} L/ha")
     ui.kpi_row([
         ("Sections on target", f"{kp['n_met']} / {kp['n']}", f"{100 * kp['frac_met']:.0f}% by actual coverage"),
@@ -849,6 +860,11 @@ def render_compare() -> None:
         return
     out = cmp["out"]
     n_seeds = len(out["seeds"])
+    n_sections = next(iter(out["first"].values())).n
+    if int(out["per_seed"]["n_infeasible"].min()) >= n_sections:
+        st.warning("This nozzle reaches the target in no section, so every strategy sprays its "
+                   "highest-coverage setting and the rows are alike. Choose another nozzle, or let "
+                   "the model pick it.")
     ref = "oracle" if "oracle" in out["policies"] else out["policies"][0]
     stats = al.comparison_stats(out["per_seed"], reference=ref)
     stats = stats.assign(policy=stats["policy"].map(L.policy))

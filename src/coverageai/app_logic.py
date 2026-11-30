@@ -1251,7 +1251,7 @@ def top_candidates_frame(info: dict | None) -> pd.DataFrame:
     rows = []
     for c in info["top"]:
         extra = (
-            f", {units.kmh_to_mph(c['travel_speed_kmh']):g} mph"
+            f", {round(units.kmh_to_mph(c['travel_speed_kmh']), 1):g} mph"
             if c.get("travel_speed_kmh") is not None else ""
         )
         if c.get("boom_height_m") is not None:

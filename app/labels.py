@@ -72,7 +72,12 @@ def size(s): return f"Size {s}"
 
 
 def nozzle_choice(k) -> str:
-    """Display an internal 'FAMILY-SIZE' catalog key as its nozzle code."""
+    """Display an internal 'FAMILY-SIZE' catalog key, or a product code, as its nozzle code;
+    "auto" is the model's pick (Compare strategies, D46)."""
+    if k == "auto":
+        return "One nozzle per field, picked by the model"
+    if "-" not in str(k):
+        return str(k)               # already a product code
     fam, _, sz = str(k).partition("-")
     return catalog.nozzle_code(fam, sz)
 
@@ -86,7 +91,7 @@ def setting_of(u) -> str:
     when the opt-in speed or boom-height control picked them."""
     t = setting(u.family, u.size, u.pressure_psi)
     if getattr(u, "travel_speed_kmh", None) is not None:
-        t += f", {units.kmh_to_mph(u.travel_speed_kmh):g} mph"
+        t += f", {round(units.kmh_to_mph(u.travel_speed_kmh), 1):g} mph"
     if getattr(u, "boom_height_m", None) is not None:
         t += f", boom {u.boom_height_m:.2f} m"
     return t

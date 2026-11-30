@@ -431,6 +431,55 @@ def test_failed_run_is_reported_once_not_as_a_traceback(monkeypatch):
     assert len(calls) == 2
 
 
+def test_spray_volume_tile_shows_the_tolerance_that_was_set():
+    """The tile read a key that no longer exists and always showed 5% (found 2026-11-30)."""
+    at = _fast_app()
+    next(s for s in at.sidebar.slider if s.label == "GPA target tolerance (%)").set_value(10.0)
+    _button(at, "Run pass").click().run()
+    assert not at.exception, at.exception
+    assert any("± 10%" in m.value for m in at.markdown)
+
+
+def test_setting_text_rounds_the_travel_speed():
+    import sys
+    sys.path.insert(0, str(Path(APP).parent))
+    import labels as L
+    from coverageai import contracts
+    u = contracts.Setting("3D", "04", 80.0, travel_speed_kmh=14.0)
+    assert "8.7 mph" in L.setting_of(u)
+
+
+def test_compare_defaults_to_a_model_picked_nozzle():
+    """The Field run's small default tip (TP6501) reaches no section's target, so every strategy
+    sprayed the same highest-coverage setting and the comparison rows were alike (D46)."""
+    at = _fast_app(nozzle="TP6501")
+    _show(at, COMPARE)
+    noz = next(s for s in at.sidebar.selectbox if s.label == "Nozzle")
+    assert noz.value == "auto" and "auto" not in noz.options
+    ms = next(m for m in at.sidebar.multiselect if m.label == "Control strategies")
+    ms.set_value(["open", "oracle"]).run()
+    _button(at, "Run comparison").click().run()
+    assert not at.exception, at.exception
+    out = at.session_state["compare"]["out"]
+    held = {(r.meta["nozzle"]["family"], r.meta["nozzle"]["size"]) for r in out["first"].values()}
+    assert len(held) == 1 and held != {("TP65", "01")}      # picked once for the field, then held
+    assert out["per_seed"]["n_infeasible"].max() < out["first"]["open"].n
+    assert not any("reaches the target in no section" in w.value for w in at.warning)
+
+
+def test_compare_warns_when_the_nozzle_cannot_reach_the_target():
+    at = _fast_app()
+    _show(at, COMPARE)
+    next(s for s in at.sidebar.selectbox if s.label == "Nozzle").select("TP6501").run()
+    next(m for m in at.sidebar.multiselect if m.label == "Control strategies").set_value(["open", "fast"]).run()
+    _button(at, "Run comparison").click().run()
+    assert not at.exception, at.exception
+    assert any("reaches the target in no section" in w.value for w in at.warning)
+    # the Field run keeps its own nozzle
+    _show(at, FIELD)
+    assert next(s for s in at.sidebar.selectbox if s.label == "Nozzle").value == "TP6506"
+
+
 def test_compare_runs_one_seed_and_several_seeds():
     at = _fast_app()
     _show(at, COMPARE)
