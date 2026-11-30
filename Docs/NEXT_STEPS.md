@@ -1,11 +1,18 @@
-# Status and handoff (2026-11-11)
+# Status and handoff (2026-11-30)
 
 For the next Claude Code session or teammate. Read `README.md` for setup, then this file, then the
 final scorecard `results/scorecard.md` (every proposal criterion and extension with its number,
-95% CI and source file) and `Docs/decisions.md` (D1-D33).
+95% CI and source file) and `Docs/decisions.md` (D1-D46).
 
 All planned work streams are finished and the final report is built (`reports/final/`), with no
 pending inputs left. The only open criterion is the real-card one, blocked by data access.
+
+## Finished on 2026-11-30 (final report for submission)
+
+* `reports/final/` was rewritten for the current app and for the work of D18 to D46: introduction and objectives, domain validation (from the teammates' midterm text), the application section with new screenshots, extensions 8.5 to 8.7 (`late_extensions.py`), milestones, conclusion, checked references. No experiment was rerun.
+* The app was checked in headless Chrome (`experiments/report_screenshots.py`, `results/app_check.json`); the suite result is in `results/test_suite.json`. The report reads both. Two display bugs were fixed (the Spray volume tile always showed a 5 % tolerance; unrounded mph in Section detail), with tests.
+* An independent audit of the draft against the results files led to: the first closed-loop grid (2026-10-18, missed; `results/closed_loop_summary_2026-10-18.md`) is now reported and the rerun is called not blind; feedback lowers the share on target at no or low mismatch; seeds 100 to 119 are called held-out, not fresh; the selector's 97.0 % is given with the 92.5 to 97.0 % range over experiments; the review-before-merge claim is gone (the three pull requests have no recorded GitHub review).
+* Known display limits that were seen and not fixed are listed under `seen_by_eye` in `results/app_check.json`.
 
 ## Finished on 2026-11-11 (what feedback changed, D33)
 
@@ -86,9 +93,9 @@ pending inputs left. The only open criterion is the real-card one, blocked by da
     * Hidden nozzle wear raises the true flow by up to about 10 %, so the delivered rate leaves the +-5 % band even when the set rate is inside it. A real rate controller reads a flow meter and corrects; the simulation has none. Decide whether the console should hold the rate at the centre rather than at the +5 % band end when 30 % is unreachable.
     * The selector's margin flags 75 to 80 % of sections unreachable while 48 to 54 % truly reach 30 %. A smaller margin in rate mode was not tried.
     * Not evaluated across seeds: the console with image readers, with the trained feedback it uses in the app, and its nozzle suggestions. The six evaluation setups were picked after a pilot on evaluation seeds 0 and 1; re-pick them on development seeds before quoting the numbers in the report.
-    * The final report and scorecard do not mention D32.
+    * The final report describes D32 without its closed-loop numbers, for the reason above.
 1. **Real annotated cards (blocked).** Zenodo record 14010262 (2 annotated real cards, 2,754 droplets, plus pre-annotated real squares) is restricted. Someone on the team must request access through the Zenodo page and/or send `reports/email_draft_simoes.md`. When the files arrive, put them under `data/external/simoes2025/real/image/*.png` and `real/label/*.txt` and run `uv run --no-sync python experiments/eval_verifiers.py --merge`; then rebuild the report. Until then the "<= 5 pp on real cards" criterion is blocked.
-2. **Team checks before submission.** The report keeps `TEAM TO CONFIRM` marks: contributions of Emery and Junjie, whether the Zenodo request was sent, references [9]-[11] and [15]-[17]. `Docs/ai_usage_log.md` must have a line for every session (the post-midterm sessions are logged by the orchestrator).
+2. **Team checks before submission.** The report no longer carries `TEAM TO CONFIRM` marks; it states only what the repository documents. Each member should read their own row of the contribution table and the section they own. `reports/email_draft_simoes.md` is marked as not sent while the midterm said that access was requested; the report now says only that the team has no access. References were checked online on 2026-11-30; not confirmed: the last page of Schiller and Naumann (1933), the Hypro sheets, and the source of the spread-factor range (now called a modeling choice). `Docs/ai_usage_log.md` must have a line for every session (the post-midterm sessions are logged by the orchestrator).
 3. **Known misses that stay misses** (do not tune them away): out-of-generator class agreement on the Simões synthetic cards (B0 86.3 %, B1 88.3 % vs 90 %); volume against the card-aware oracle (unreachable by construction); residual variance does not fall across passes.
 4. Optional, not required by the proposal: a paired 20-seed closed-loop run of travel-speed control on the shipped 2 km/h grid (would settle the inconclusive D11 verdict); expose the hybrid model in the app (speed, boom height and forecaster are exposed since D17); rerun the rendered-card verifier ablation (`closed_loop.py`, B0/B1 verifiers) with 20 seeds instead of 5 now that the machine is fast. A full 40-card app pass with the U-Net reader takes about 30 s on the idle desktop; under heavy CPU load from parallel experiments it may not finish for minutes.
 5. **SprayModel v2 (D18), team decision.** A GPU-trained XGBoost predictor (1M extra simulator rows) cuts the coverage error against the noise-free coverage from 0.64 to 0.24 pp and drift/displacement errors by about 80 %. In the closed loop `spray_model_v2_fast` meets C_req in +0.4 to +0.7 pp more segments than v1 (CIs exclude 0), with volume unchanged and drift +2-3 % relative. The default stays v1; the report and scorecard are built on v1 and were not regenerated. Decide whether to adopt v2_fast (then rerun `closed_loop.py` and rebuild the report). Install xgboost with `uv pip install xgboost==3.4.1` (keeps the CUDA torch; `uv sync --extra vision --extra gpu` also works but restores the CPU torch); files are gitignored, regenerate with `uv run --no-sync python experiments/train_spray_v2.py --cost-cap 1800 --tag fast --skip-small`. Results: `results/model_v2_fast.md`, `results/model_v2_closed_loop/compare_v2_fast.md`. README now covers the `gpu` extra (done 2026-11-10).
@@ -99,16 +106,16 @@ pending inputs left. The only open criterion is the real-card one, blocked by da
    * Bootstrap CI helpers are copied across five experiment scripts, with no shared `stats` module.
    * `reports/midterm/build.py` is a near copy of `reports/final/build.py` and reads live results, so the midterm is frozen only as the committed HTML and PDF.
    * Model weights (about 50 MB) are plain git blobs, not LFS.
-   * `experiments/demo_screenshots.py` live mode still clicks controls that no longer exist (the Step button and old tab names); the report uses the `--static` path.
+   * `experiments/demo_screenshots.py` live mode still clicks controls that no longer exist (the Step button and old tab names); the report now uses `experiments/report_screenshots.py`.
 
 7. **New app features are not evaluated across seeds (D19, D20).** The one-nozzle-per-field default and the operator recommendations were checked on single app runs only. Two paired 20-seed runs would settle them: closed loop with `nozzle_lock` from `best_nozzle` against free nozzle choice (share of sections meeting C_req, volume, drift), and a re-spray experiment that applies each recommendation and measures whether the section then meets the target. Until then, describe both as app behaviour, not as results.
-8. **The final report predates the 2026-11-10 and 2026-11-11 app.** `reports/final/` was not rebuilt. Its app paragraph (`APP_CHECK` in `reports/final/build.py`) describes the earlier layout (sidebar step controls, free nozzle choice, four tabs). Update that text before the next rebuild. The report's numbers are unaffected: no experiment was rerun.
+8. Done on 2026-11-30: the final report describes the current app.
 9. Done on 2026-11-11 (D23): Section detail follows the replay. The other direction is still open: moving the "Section" slider does not move the replay.
 11. **Trained feedback, team decision and open checks (D29).**
     * Decide whether to adopt it. For: +2.1 pp sections on target [+1.3, +2.9] and a slightly more accurate correction. Against: +0.36 pp drift with one nozzle held, about half of the gain is caution that a constant margin would also give, and it has learned this simulator's hidden losses.
     * A plain average of the pass's card errors with a starting value did as well under mismatch. That is a simpler candidate to replace eq. 3 than a boosted model; it was only run as a post-hoc control.
     * Not run: the trained feedback with travel-speed or boom-height control, with the wind forecast, with the learning strategy, at targets other than 30 %, and with the image readers beyond 5 seeds.
-    * The report and scorecard do not mention D29. Add it to `reports/final/build.py` before the next rebuild if it is adopted or reported.
+    * Done on 2026-11-30: the report and scorecard cover D29 to D31.
 10. **App rework, not yet checked (D23-D28).**
     * Only Streamlit 1.66 was run. The fallbacks for older versions (a radio row for the views, no replay-to-detail link) were not run.
     * The multi-seed comparison has unit tests only. Its interval is rough with 2 to 5 seeds, and app seeds can overlap evaluation seeds 0 to 19. Do not quote it in the report.
@@ -123,7 +130,7 @@ pending inputs left. The only open criterion is the real-card one, blocked by da
     * The Operator console view is gone from the app; its library code (`operator_console.py`, `rate_control.py`, `rate_lock`) is unused by the app. Remove it, or bring back a view, by a logged decision.
     * Two fixed-rate mechanisms now exist in the selector (`rate_lock` and `target_gpa_gal_acre`). Compare them on the same seeds, or keep one.
     * The Field run with a target rate has no multi-seed evaluation. Compare strategies has no target rate.
-    * The README media and `reports/final/build.py` (`APP_CHECK`) describe the layout before the merge.
+    * The README media show the layout before the merge.
 
 ## Rebuilding the final report
 

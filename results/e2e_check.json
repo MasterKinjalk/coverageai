@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-30",
+  "command": "uv run --no-sync python -m coverageai.e2e --real",
+  "model": "spray",
+  "verifier": "b0",
+  "preset": "gusty_afternoon",
+  "mismatch": "med",
+  "policy": "fast",
+  "segments": 40,
+  "seconds": 14.1,
+  "frac_met": 0.97,
+  "shortfall_pp": 0.02,
+  "volume_gpa": 25.7,
+  "drift_frac": 0.022,
+  "retreat": 0,
+  "infeasible": 0,
+  "mean_abs_meas_minus_true_pp": 0.57,
+  "machine": "Windows 11, 32 logical cores, RTX 5070 Ti",
+  "commit": "b736e47",
+  "note": "Values as printed by the command on the working tree of b736e47 plus D46 and the two display fixes of 2026-11-30. One pass: an anecdote, used only to show that the pass runs without manual steps."
+}

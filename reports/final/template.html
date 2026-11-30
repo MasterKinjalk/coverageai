@@ -2,274 +2,400 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>CoverageVision AI: ABE 598 Final Report</title>
+<title>AI-Driven Closed-Loop Precision Spraying: CoverageVision AI, ABE 598 Final Report</title>
+<meta name="author" content="Emery Brewer, Junjie Ao, Kinjalk Parth">
 <style>
-  :root { --blue:#1f4e9c; --blue-soft:#e8eef8; --ink:#1a1a1a; --grey:#5a5a5a; --rule:#b8c4dc;
-          --met:#1b7a3d; --track:#1f4e9c; --risk:#b3261e; --pend:#6b6b6b; --part:#9a6200; --neg:#5b3f99; }
-  @page { size: Letter; margin: 1.4cm 1.6cm 1.6cm 1.6cm;
+  :root { --blue:#1f4e9c; --blue-soft:#e8eef8; --ink:#1a1a1a; --grey:#4a4a4a; --rule:#b8c4dc;
+          --met:#1b7a3d; --risk:#b3261e; --part:#8a5600; --neg:#5b3f99; }
+  @page { size: Letter; margin: 1.5cm 1.8cm 1.7cm 1.8cm;
           @bottom-left  { content: "CoverageVision AI \00B7  ABE 598 Final Report"; font: 8.5pt "Segoe UI", Arial, sans-serif; color:#444; }
           @bottom-right { content: counter(page) "/" counter(pages); font: 8.5pt "Segoe UI", Arial, sans-serif; color:#444; } }
   * { box-sizing: border-box; }
   html { background:#fff; }
-  body { font-family: "Cambria", "Latin Modern Roman", "Georgia", "Times New Roman", serif;
-         font-size: 8.9pt; line-height: 1.17; color: var(--ink); margin: 0 auto; max-width: 17.8cm; padding: 1cm 0; background:#fff; }
-  h1, h2, h3, .sans { font-family: "Segoe UI", "Calibri", Arial, sans-serif; color: var(--blue); }
-  h1 { font-size: 19pt; line-height:1.15; text-align:center; margin: 0 0 4pt; }
-  .byline { text-align:center; font-family:"Segoe UI",Arial,sans-serif; font-size:9.5pt; color:var(--grey); margin-bottom: 8pt; }
-  h2 { font-size: 12.3pt; margin: 8pt 0 3pt; break-after: avoid; border-bottom: 0.6pt solid var(--rule); padding-bottom: 1pt; }
-  h3 { font-size: 10.3pt; margin: 6pt 0 2pt; break-after: avoid; }
-  p { margin: 0 0 3pt; text-align: justify; hyphens: auto; }
-  .summary { border: 0.8pt solid var(--rule); background: var(--blue-soft); padding: 4pt 8pt; margin: 3pt 0 4pt; }
-  .summary p { margin: 0; }
-  code, .mono { font-family: "Consolas", "Courier New", monospace; font-size: 8.6pt; }
+  body { font-family: "Cambria", "Georgia", "Times New Roman", serif;
+         font-size: 9.6pt; line-height: 1.2; color: var(--ink); margin: 0 auto; max-width: 18cm; background:#fff; }
+  h1, h2, h3 { font-family: "Segoe UI", "Calibri", Arial, sans-serif; color: var(--blue); }
+  h1 { font-size: 17.5pt; line-height:1.15; text-align:center; margin: 0 0 4pt; }
+  .byline { text-align:center; font-family:"Segoe UI",Arial,sans-serif; font-size:9.5pt; color:var(--grey); margin-bottom: 7pt; }
+  .byline .small { font-size: 7.8pt; }
+  .toc { columns: 3; column-gap: 14pt; font: 8.2pt/1.35 "Segoe UI",Arial,sans-serif; border-top: 0.6pt solid var(--rule); border-bottom: 0.6pt solid var(--rule); padding: 3pt 0; margin: 0 0 4pt; }
+  .toc a { display:flex; justify-content:space-between; gap:6pt; color: var(--ink); text-decoration: none; break-inside: avoid; }
+  h2 { font-size: 12.8pt; margin: 9pt 0 3pt; break-after: avoid; border-bottom: 0.6pt solid var(--rule); padding-bottom: 1pt; }
+  h3 { font-size: 10.6pt; margin: 6pt 0 2pt; break-after: avoid; }
+  p { margin: 0 0 4pt; text-align: justify; hyphens: auto; orphans: 2; widows: 2; }
+  .summary { border: 0.8pt solid var(--rule); background: var(--blue-soft); padding: 5pt 8pt; margin: 3pt 0 4pt; }
+  .summary p { margin: 0 0 3pt; } .summary p:last-child { margin: 0; }
+  code { font-family: "Consolas", "Courier New", monospace; font-size: 0.92em; overflow-wrap: anywhere; }
   sub, sup { line-height: 0; }
-  figure { margin: 4pt 0 5pt; break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+  figure { margin: 5pt 0 6pt; break-inside: avoid; }
   figure img { display:block; margin: 0 auto; max-width: 100%; }
-  figure.w70 img { max-width: 70%; } figure.w85 img { max-width: 85%; }
-  figcaption, .caption { break-after: avoid; font-size: 8.4pt; line-height: 1.22; color: #222; margin-top: 2pt; text-align: justify; }
+  figure.w70 img { max-width: 70%; } figure.w45 img { max-width: 45%; } figure.w85 img { max-width: 85%; }
+  figcaption, .caption { font-size: 8.5pt; line-height: 1.2; color: #222; margin-top: 2pt; text-align: justify; }
+  .caption { break-after: avoid; break-inside: avoid; margin-top: 4pt; }
   figcaption b, .caption b { font-family: "Segoe UI", Arial, sans-serif; color: var(--blue); }
-  .twoup { display: flex; gap: 8pt; align-items: flex-start; }
+  .twoup { display: flex; gap: 9pt; align-items: flex-start; break-inside: avoid; }
   .twoup > div { flex: 1 1 0; min-width: 0; }
   .twoup img { width: 100%; }
-  table { border-collapse: collapse; width: 100%; margin: 2pt 0 5pt; font-size: 8.1pt; line-height: 1.17; }
+  table { border-collapse: collapse; width: 100%; margin: 2pt 0 6pt; font-size: 8.2pt; line-height: 1.16; }
+  table.keep { break-inside: avoid; }
   tr { break-inside: avoid; }
   th { font-family: "Segoe UI", Arial, sans-serif; font-size: 7.9pt; text-align: left; color: #fff; background: var(--blue); padding: 2pt 4pt; vertical-align: bottom; }
-  td { padding: 1.2pt 4pt; border-bottom: 0.5pt solid var(--rule); vertical-align: top; }
+  thead { display: table-header-group; }
+  td { padding: 1.3pt 4pt; border-bottom: 0.5pt solid var(--rule); vertical-align: top; }
   tr:nth-child(even) td { background: #f6f8fc; }
-  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; } td.num { white-space: nowrap; }
   tr.best td { font-weight: 600; }
-  table.big td, table.big th { font-size: 7.7pt; }
-  table.score td { font-size: 7.6pt; } table.score td.src { font-size: 7pt; color:#333; }
-  table.ailog td, table.ailog th { font-size: 6.9pt; line-height: 1.12; padding: 0.8pt 3pt; }
+  table.big td, table.big th { font-size: 7.9pt; }
+  table.score td { font-size: 7.8pt; } td code { overflow-wrap: normal; } table.ailog td:first-child { white-space: nowrap; }
+  table.ailog td, table.ailog td code { overflow-wrap: anywhere; }
+  table.ailog td, table.ailog th { font-size: 7pt; line-height: 1.1; padding: 0.8pt 3pt; }
   td code, th code { font-size: 0.93em; }
-  .st { font-family:"Segoe UI",Arial,sans-serif; font-weight:700; font-size: 7.8pt; white-space: nowrap; }
-  .st.met { color: var(--met); } .st.missed { color: var(--risk); } .st.partial { color: var(--part); }
-  .st.blocked { color: var(--risk); } .st.neg { color: var(--neg); } .st.incon { color: var(--part); } .st.pending { color: var(--pend); }
-  .pendbox { border: 1pt dashed #8a8a8a; background: #f3f3f3; padding: 5pt 8pt; margin: 3pt 0 6pt; font-size: 9pt; color:#333; break-inside: avoid; }
-  .pendbox b { font-family:"Segoe UI",Arial,sans-serif; color: #6b6b6b; letter-spacing: .02em; }
-  .confirm { background:#fff2b3; padding: 0 2pt; font-family:"Segoe UI",Arial,sans-serif; font-size: 7.8pt; font-weight:700; color:#7a5a00; }
-  ul, ol { margin: 0 0 4pt 0; padding-left: 14pt; } li { margin-bottom: 1.5pt; text-align: justify; }
+  .st { font-family:"Segoe UI",Arial,sans-serif; font-weight:700; font-size: 7.8pt; }
+  .st.met, .st.pos, .st.app { color: var(--met); } .st.missed, .st.blocked { color: var(--risk); } .st.partial, .st.incon { color: var(--part); }
+  .st.neg { color: var(--neg); } .st.noeval { color: #555; }
+  ul, ol { margin: 0 0 4pt 0; padding-left: 15pt; } li { margin-bottom: 2pt; text-align: justify; }
   .eq { text-align: center; margin: 3pt 0 5pt; font-size: 10.3pt; }
-  .refs { font-size: 7.1pt; line-height: 1.1; } .refs li { margin-bottom: 1.5pt; text-align: left; }
+  .refs { font-size: 7.9pt; line-height: 1.14; } .refs li { margin-bottom: 1.5pt; text-align: left; overflow-wrap: anywhere; }
   .note { font-size: 8.6pt; color: var(--grey); }
   .pb { break-before: page; }
-  @media print { body { padding: 0; max-width: none; } }
+  @media print { body { max-width: none; } }
   @media screen { body { padding: 1.2cm 1cm; } }
 </style>
 </head>
 <body>
 
 <h1>AI-Driven Closed-Loop Precision Spraying<br>for Real-Time Application Optimization</h1>
-<div class="byline">ABE 598 Digital Agriculture &middot; Final Project Report (milestone M5, December 9, 2026)<br>
-Team CoverageVision AI &middot; Emery Brewer (remote) &middot; Junjie Ao &middot; Kinjalk Parth<br>
-<span style="font-size:8.3pt">Built {{build_date}} from the results files in the repository. Items marked <span class="confirm">TEAM TO CONFIRM</span> need a team member's check before submission.</span></div>
+<div class="byline">ABE 598 Digital Agriculture &middot; Final Project Report &middot; December 9, 2026<br>
+Team CoverageVision AI &middot; Emery Brewer &middot; Junjie Ao &middot; Kinjalk Parth<br>
+<span class="small">Built {{build_date}} from the results files in the project repository.</span></div>
+{{toc}}
 
 <h2>1 Summary</h2>
-<div class="summary"><p>{{summary_text}}</p></div>
+<div class="summary">{{summary_text}}</div>
 
-<h2>2 System as Built</h2>
-<p>Sprayers commit to settings before they see how weather and machine state change the deposit, and standard water-sensitive-paper (WSP) checks report problems only after the sprayer has passed. The proposal closes that loop: before each field segment a model predicts coverage and drift for every candidate setting, a selector picks the setting that meets the coverage requirement <i>C</i><sub>req</sub> at the lowest predicted drift and volume, the sprayer applies it, computer vision reads the coverage actually achieved from a WSP card, and the error corrects the next segments (fast loop) and the model between passes (slow loop). Without spray trials this semester, the whole loop runs in a physics-informed simulator with injected hidden mismatch (wind gusts, canopy interception, nozzle wear) that the model never sees.</p>
-<p>The loop follows the proposal (@fig:arch). Modules exchange versioned records defined in <code>contracts.py</code> (schema 1.2: optional travel speed and boom height added to the 1.0 setting). <code>loop.py</code> runs a 40-segment pass under six policies (<code>open</code>, <code>fast</code>, <code>fast_slow</code>, fair <code>oracle</code>, card-aware <code>oracle_card</code>, <code>best_fixed</code>) and logs one row per segment. All extensions are opt-in and default off; with them off, results are bit-identical to the baseline. The code base is {{src_lines}} lines of Python with {{n_tests}} test functions; the full suite ({{n_suite}} tests after parametrization) passes on the final machine ({{suite_machine}}).</p>
+<h2>2 Introduction</h2>
+<p><b>Problem.</b> Wind, temperature, humidity, travel speed, boom height, nozzle and pressure together set droplet size, deposition and off-target movement, and they change during an application [R:felsot]. Sprayers typically run on settings fixed before the pass. A rate controller holds the gallons per acre, but the standard loop does not measure the outcome that matters: the spray deposited on the target. Deposition is checked afterward, with water-sensitive paper (WSP) cards read by tools such as DepositScan, SnapCard and DropLeaf [R:zhu,snapcard,dropleaf]. When a problem shows on a card, the sprayer has already left the area.</p>
+<p><b>Relevance.</b> Errors in both directions cost money. Too little coverage risks poor efficacy and a repeat application. Too much wastes product, and off-target movement damages neighboring crops. In 2017, off-target movement of dicamba injured an estimated 3.6 million acres of U.S. soybean and led to 2,708 state injury investigations [R:bradley]. Physical drift is one of several pathways, with inversions, volatility, tank contamination and misuse [R:epa17]. It is the one that nozzle, pressure, speed and boom height control directly [R:felsot].</p>
+<p><b>Approach.</b> The project closes the gap between prediction and verification. A field pass is divided into segments. Before each segment a model predicts coverage and drift for every candidate setting, and a selector picks the setting that meets the coverage requirement <i>C</i><sub>req</sub> at the lowest predicted drift and volume. After spraying, computer vision reads the coverage achieved on a card. The difference between reading and prediction corrects the next segments (fast loop) and the model between passes (slow loop).</p>
+<p style="break-after:avoid"><b>Objectives</b> (from the proposal):</p>
+<ul>
+<li><b>O1 Simulate.</b> Build a physics-informed simulator and dataset that map environmental, machine and spray-system conditions to coverage, deposition and drift (Sections 4.1&ndash;4.3 and 5).</li>
+<li><b>O2 Predict and select.</b> Predict spray performance before spraying, and select the setting that meets a coverage requirement at the lowest predicted drift and volume (Sections 4.3 and 4.4).</li>
+<li><b>O3 Verify.</b> Measure coverage, stain density and stain size from card images, and classify each card (Sections 4.5 and 4.6).</li>
+<li><b>O4 Close the loop.</b> Use the gap between measured and predicted coverage to correct the next decisions, and quantify the benefit over open-loop operation (Sections 4.7 and 6; shown live in Section 7).</li>
+</ul>
+<p><b>Scope: simulation only.</b> The team had no sprayer or field access. The whole loop runs in a physics-informed simulator, with hidden mismatch that the model never sees (wind gusts, canopy interception, nozzle wear). The vision part was also tested on public synthetic card images. WSP imaging stands in for the on-machine deposition sensor that a deployed system would need; capacitance sensors already report field deposition within 10% of a tracer reference [R:li21]. Nothing in this report is field validation.</p>
+
+<h2>3 System as Built</h2>
+<p>@fig:arch shows the loop, which runs once per segment of a simulated pass (40 segments). Modules exchange versioned records (<code>contracts.py</code>, schema {{schema_version}}), and every segment is logged: conditions, chosen setting, prediction, card reading, actual coverage and the correction. <code>loop.py</code> runs a pass under one of six strategies, listed in @tab:policies with the names used in the app and the code names used in some tables. All extensions are opt-in in the library. With them off, results match the baseline exactly; a test pins eleven default runs by digest. The library (<code>src/coverageai</code>) has {{src_lines}} lines and the test suite {{n_tests}} test functions. The full suite gave {{suite_text}}.</p>
 
 <figure class="w85">
-<svg viewBox="0 0 760 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Closed-loop system diagram with module names" style="width:100%;height:auto;font-family:'Segoe UI',Arial,sans-serif">
+<svg viewBox="0 0 760 256" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Closed-loop system diagram with module names" style="width:100%;height:auto;font-family:'Segoe UI',Arial,sans-serif">
 <defs>
 <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
 <marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f4e9c"/></marker>
 </defs>
 <g font-size="10.5" fill="#1a1a1a">
-<rect x="4" y="14" width="170" height="76" rx="5" fill="#fdf1dc" stroke="#d98a00" stroke-width="1.6"/>
+<rect x="4" y="14" width="170" height="90" rx="5" fill="#fdf1dc" stroke="#d98a00" stroke-width="1.6"/>
 <text x="13" y="29" font-weight="700">Inputs</text>
 <text x="13" y="43"><tspan font-family="Consolas,monospace" font-size="9.3">scenarios.py</tspan>: x, 6 presets</text>
-<text x="13" y="56"><tspan font-family="Consolas,monospace" font-size="9.3">catalog.py</tspan>: 316 rows,</text>
-<text x="13" y="69">547 settings (+ speed, height)</text>
-<text x="13" y="84" fill="#8a5a00" font-size="9.5">lead: Emery</text>
-<rect x="200" y="14" width="170" height="76" rx="5" fill="#e9f5ec" stroke="#1b7a3d" stroke-width="1.6"/>
+<text x="13" y="56"><tspan font-family="Consolas,monospace" font-size="9.3">catalog.py</tspan>: nozzle charts,</text>
+<text x="13" y="69">547 settings</text>
+<text x="13" y="82">(opt-in: speed, height)</text>
+<text x="13" y="97" fill="#8a5a00" font-size="9.5">lead: Emery</text>
+<rect x="200" y="14" width="170" height="90" rx="5" fill="#e9f5ec" stroke="#1b7a3d" stroke-width="1.6"/>
 <text x="209" y="29" font-weight="700">Predictive model</text>
 <text x="209" y="43"><tspan font-family="Consolas,monospace" font-size="9.3">model/predictor.py</tspan></text>
 <text x="209" y="56">LightGBM + CQR interval</text>
-<text x="209" y="69">(opt-in: hybrid.py)</text>
-<text x="209" y="84" fill="#1b7a3d" font-size="9.5">lead: Junjie</text>
-<rect x="396" y="14" width="170" height="76" rx="5" fill="#fdf1dc" stroke="#d98a00" stroke-width="1.6"/>
+<text x="209" y="69">opt-in: hybrid.py,</text>
+<text x="209" y="82">GPU model v2 (opt-in)</text>
+<text x="209" y="97" fill="#1b7a3d" font-size="9.5">lead: Junjie</text>
+<rect x="396" y="14" width="170" height="90" rx="5" fill="#fdf1dc" stroke="#d98a00" stroke-width="1.6"/>
 <text x="405" y="29" font-weight="700">Parameter selector</text>
 <text x="405" y="43"><tspan font-family="Consolas,monospace" font-size="9.3">selector.py</tspan></text>
 <text x="405" y="56">min &#955;D&#770; + (1&#8722;&#955;)V</text>
 <text x="405" y="69">s.t. C&#770; + b &#8722; m &#8805; C_req</text>
-<text x="405" y="84" fill="#8a5a00" font-size="9.5">lead: Emery</text>
-<rect x="592" y="14" width="164" height="76" rx="5" fill="#eeeeee" stroke="#666" stroke-width="1.6"/>
+<text x="405" y="82">app: held nozzle, target rate</text>
+<text x="405" y="97" fill="#8a5a00" font-size="9.5">lead: Emery</text>
+<rect x="592" y="14" width="164" height="90" rx="5" fill="#eeeeee" stroke="#666" stroke-width="1.6"/>
 <text x="601" y="29" font-weight="700">Simulator</text>
 <text x="601" y="43"><tspan font-family="Consolas,monospace" font-size="9.3">simulator.py, physics/</tspan></text>
 <text x="601" y="56">droplets, drift, evaporation</text>
 <text x="601" y="69">hidden: gusts, canopy, wear</text>
-<text x="601" y="84" fill="#444" font-size="9.5">shared: Emery, Junjie</text>
-<rect x="592" y="150" width="164" height="76" rx="5" fill="#e6eefb" stroke="#1f4e9c" stroke-width="1.6"/>
+<text x="601" y="97" fill="#444" font-size="9.5">shared: Emery, Junjie</text>
+<rect x="592" y="150" width="164" height="90" rx="5" fill="#e6eefb" stroke="#1f4e9c" stroke-width="1.6"/>
 <text x="601" y="165" font-weight="700">WSP renderer</text>
 <text x="601" y="179"><tspan font-family="Consolas,monospace" font-size="9.3">vision/render.py</tspan></text>
 <text x="601" y="192">stains + exact mask,</text>
 <text x="601" y="205">scanner / phone profiles</text>
-<text x="601" y="220" fill="#1f4e9c" font-size="9.5">lead: Kinjalk</text>
-<rect x="396" y="150" width="170" height="76" rx="5" fill="#e6eefb" stroke="#1f4e9c" stroke-width="1.6"/>
+<text x="601" y="233" fill="#1f4e9c" font-size="9.5">lead: Kinjalk</text>
+<rect x="396" y="150" width="170" height="90" rx="5" fill="#e6eefb" stroke="#1f4e9c" stroke-width="1.6"/>
 <text x="405" y="165" font-weight="700">Verifier</text>
 <text x="405" y="179"><tspan font-family="Consolas,monospace" font-size="9.3">classical.py</tspan> (B0)</text>
 <text x="405" y="192"><tspan font-family="Consolas,monospace" font-size="9.3">unet.py</tspan> (B1)</text>
 <text x="405" y="205">coverage C_k, class</text>
-<text x="405" y="220" fill="#1f4e9c" font-size="9.5">lead: Kinjalk</text>
-<rect x="200" y="150" width="170" height="76" rx="5" fill="#e6eefb" stroke="#1f4e9c" stroke-width="1.6"/>
+<text x="405" y="218">app: calibrated reading</text>
+<text x="405" y="233" fill="#1f4e9c" font-size="9.5">lead: Kinjalk</text>
+<rect x="200" y="150" width="170" height="90" rx="5" fill="#e6eefb" stroke="#1f4e9c" stroke-width="1.6"/>
 <text x="209" y="165" font-weight="700">Feedback</text>
 <text x="209" y="179"><tspan font-family="Consolas,monospace" font-size="9.3">feedback.py</tspan></text>
 <text x="209" y="192">fast: b = (1&#8722;&#945;)b + &#945;e_k</text>
 <text x="209" y="205">slow: shrunk offset</text>
-<text x="209" y="220" fill="#1f4e9c" font-size="9.5">lead: Kinjalk</text>
-<rect x="4" y="150" width="170" height="76" rx="5" fill="#fff" stroke="#666" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="209" y="218">app: trained feedback model</text>
+<text x="209" y="233" fill="#1f4e9c" font-size="9.5">lead: Kinjalk</text>
+<rect x="4" y="150" width="170" height="90" rx="5" fill="#fff" stroke="#666" stroke-width="1.2" stroke-dasharray="5 3"/>
 <text x="13" y="165" font-weight="700">Loop harness</text>
 <text x="13" y="179"><tspan font-family="Consolas,monospace" font-size="9.3">loop.py, forecast.py</tspan></text>
 <text x="13" y="192">6 policies, 40 segments,</text>
 <text x="13" y="205">fair oracle, SegmentLog</text>
-<text x="13" y="220" fill="#1f4e9c" font-size="9.5">lead: Kinjalk</text>
+<text x="13" y="218">logs every segment</text>
+<text x="13" y="233" fill="#1f4e9c" font-size="9.5">lead: Kinjalk</text>
 </g>
 <g stroke="#333" stroke-width="1.5" fill="none" marker-end="url(#ah)">
-<line x1="174" y1="52" x2="198" y2="52"/><line x1="370" y1="52" x2="394" y2="52"/><line x1="566" y1="52" x2="590" y2="52"/>
-<line x1="674" y1="90" x2="674" y2="148"/><line x1="592" y1="188" x2="568" y2="188"/><line x1="396" y1="188" x2="372" y2="188"/>
+<line x1="174" y1="58" x2="198" y2="58"/><line x1="370" y1="58" x2="394" y2="58"/><line x1="566" y1="58" x2="590" y2="58"/>
+<line x1="674" y1="104" x2="674" y2="148"/><line x1="592" y1="188" x2="568" y2="188"/><line x1="396" y1="188" x2="372" y2="188"/>
 </g>
 <g stroke="#1f4e9c" stroke-width="1.5" fill="none" marker-end="url(#ahb)">
-<line x1="285" y1="148" x2="285" y2="92"/>
-<polyline points="370,164 384,164 384,120 481,120 481,92"/>
+<line x1="285" y1="148" x2="285" y2="106"/>
+<polyline points="370,164 384,164 384,132 481,132 481,106"/>
 </g>
 <g font-size="9" fill="#444">
-<text x="667" y="115" text-anchor="end">setting u*,</text><text x="667" y="126" text-anchor="end">hidden mismatch</text>
-<text x="579" y="183" text-anchor="middle">card</text><text x="384" y="183" text-anchor="middle">C_k</text>
-<text x="293" y="124" fill="#1f4e9c">offset (slow loop)</text>
-<text x="391" y="115" fill="#1f4e9c">bias b (fast loop)</text>
+<text x="667" y="124" text-anchor="end">setting u*,</text><text x="667" y="136" text-anchor="end">hidden mismatch</text>
+<text x="579" y="203" text-anchor="middle">card</text><text x="384" y="203" text-anchor="middle">C_k</text>
+<text x="293" y="126" fill="#1f4e9c">offset (slow loop)</text>
+<text x="391" y="126" fill="#1f4e9c">bias b (fast loop)</text>
 </g>
 </svg>
-<figcaption><b>Figure #arch.</b> CoverageVision loop as implemented, with source modules. Border color marks the module lead (orange Emery, green Junjie, blue Kinjalk, grey shared). Black arrows: forward pass for segment <i>k</i>; blue arrows: fast loop (bias <i>b</i> to the selector) and slow loop (coverage offset on the frozen model, refit between passes).</figcaption>
+<figcaption><b>Figure #arch.</b> CoverageVision loop as implemented, with source modules. Border color marks the module lead, also named in each box. Black arrows: forward pass for segment <i>k</i>. Blue arrows: fast loop (correction <i>b</i> to the selector) and slow loop (coverage offset on the frozen model, updated between passes).</figcaption>
 </figure>
-
-<h2>3 Components</h2>
-<h3>3.1 Nozzle catalog</h3>
-<p><code>data/catalog/nozzles.csv</code> holds 316 chart rows for five families (TP65 50, XR 72, DGX40 24, ULD 80, 3D 90; 43 family-size combinations). <code>catalog.py</code> interpolates flow along <i>Q</i> &prop; &radic;<i>P</i>, recomputes GPA at 20 in spacing, and generates 547 candidate settings on a 5 psi grid. The validator reports 0 violations on four checks (square-root law, sampled GPA cells, droplet class monotone in pressure, ranges). Compromises: TP65 droplet class uses the 80&deg; column (D3), DGX40 contributes flow only (D4), ULD and 3D rows come from manufacturer sheets [12], spray angles are nominal (D5).</p>
-
-<h3>3.2 Simulator</h3>
-<p>The simulator composes first-order relationships and is not a validated drift model. Flow follows <i>Q</i> = <i>Q</i><sub>ref</sub>&radic;(<i>P</i>/<i>P</i><sub>ref</sub>), application rate GPA = 5940&middot;GPM/(MPH&middot;<i>W</i>) [4]. The volume spectrum is log-normal with VMD set by the ASABE S572.3 class [3]. Terminal velocity uses a Schiller&ndash;Naumann drag correlation [9]; evaporation follows the <i>d</i><sup>2</sup> law [10] with Stull's wet-bulb approximation [11]. Droplets leave the nozzle at <i>v</i><sub>0</sub> = 0.6&radic;(2<i>P</i>/&rho;<sub>w</sub>) and relax toward <i>V</i><sub>t</sub> under linear drag (D10); size bins displaced over 0.5 m cross-track are drift. Coverage uses a Boolean (Poisson) model [5],</p>
-<p class="eq"><i>C</i> = 1 &minus; exp(&minus;<i>N</i>&middot;E[&pi;<i>s</i><sup>2</sup>/4]/<i>A</i>), &nbsp; <i>s</i> = SF&middot;<i>d</i>, &nbsp; SF ~ U[1.6, 2.2] per card [6], &nbsp; <i>d</i> &ge; 50 &micro;m.</p>
-<p>The per-card spread factor SF is the irreducible noise that recurs throughout this report: it is drawn when the card is sprayed, so no controller can know it in advance. Hidden mismatch (AR(1) gusts, canopy interception, nozzle wear) is set by one level (none, low, med, high) and never seen by the model. Tests cover the anchors in @tab:anchors, monotone trends (@fig:trends), the Boolean formula against Monte Carlo placement, and seeded determinism.</p>
-<div class="twoup" style="align-items:flex-start"><div style="flex:1"><div class="caption"><b>Table #anchors.</b> Physical anchors checked by tests (values computed from the code at build time; drift at 15 GPA, 2 m/s crosswind, <i>H</i> = 0.5 m, 25 &deg;C, 50% RH, 40 psi, mean of 6 seeds). Plausibility checks, not field validation.</div>
-<table>
-<tr><th>Quantity</th><th>Reference or accepted band</th><th class="num">Simulator</th></tr>
-{{anchor_rows}}
+<div class="caption"><b>Table #policies.</b> The six control strategies. An <i>oracle</i> is a reference that is given information no real controller has. All run on the same simulated field.</div>
+<table class="keep">
+<tr><th style="width:28%">Name in the app</th><th style="width:17%">Code and table name</th><th>What it does</th></tr>
+<tr><td>Model only (open loop)</td><td><code>open</code></td><td>Picks settings from the model's prediction alone and never uses a card.</td></tr>
+<tr><td>Model + card feedback (fast loop)</td><td><code>fast</code></td><td>Also corrects the prediction within the pass, from the cards read so far.</td></tr>
+<tr><td>Model + card feedback + learning between passes</td><td><code>fast_slow</code>, fast + slow</td><td>The same, and also learns a coverage offset from the cards of earlier passes (slow loop).</td></tr>
+<tr><td>Knows hidden conditions (fair upper bound)</td><td><code>oracle</code>, fair oracle</td><td>Knows the true gust, canopy and wear of each segment, but not the random stain size of each card. The reference for the closed-loop criterion.</td></tr>
+<tr><td>Perfect knowledge incl. card noise (unreachable bound)</td><td><code>oracle_card</code>, card-aware oracle</td><td>Also knows each card's random stain size, which no controller can know. Reported only as a bound.</td></tr>
+<tr><td>Single best nozzle for whole field</td><td><code>best_fixed</code></td><td>One nozzle and pressure for the whole pass.</td></tr>
 </table>
-</div><div style="flex:1.25"><figure style="margin:0">
-<img src="{{fig_sim_trends}}" alt="Simulator trend curves">
-<figcaption><b>Figure #trends.</b> Simulator trends. (a) Coverage rises with application rate and falls for coarser classes at equal volume. (b) Drift against crosswind. (c) Drift rises with boom height. (d) For a 90 &micro;m spray, coverage falls with temperature and rises with humidity.</figcaption>
-</figure></div></div>
 
-<h3>3.3 Dataset and predictive model</h3>
-<p>Dataset v1 has {{dataset_rows}} simulator rows: Latin-hypercube conditions over the operating ranges, settings drawn uniformly from the 547 candidates, no hidden mismatch. Features are raw conditions, wind as cross- and along-track components, catalog-derived flow, VMD and angle, and physics features (wet-bulb depression, <i>H</i>/<i>V</i><sub>t</sub>, |<i>U</i><sub>cross</sub>|<i>H</i>/<i>V</i><sub>t</sub>, GPA/VMD). We compare ridge, random forest and LightGBM [15]; the interval comes from quantile LightGBM with conformal calibration [16]. Splits are a random 80/20 hold-out and three grouped splits withholding wind above 5 m/s, the 3D family, and the hot-dry regime. {{model_headline}}</p>
-<div class="caption"><b>Table #model.</b> Coverage MAE (pp) on held-out data against sampled outcomes; bold marks the best model. "vs expected" is LightGBM's MAE against noise-free expected coverage. Target: MAE &le; 3 pp and below ridge.</div>
-<table>
+<h2>4 Components</h2>
+<h3>4.1 Nozzle catalog</h3>
+<p><code>data/catalog/nozzles.csv</code> holds {{n_catalog}} chart rows for five families (TP65, XR, DGX40, ULD and 3D; {{n_nozzles}} family-size combinations). Individual nozzles are named by product code, for example TP6501, XR11004, ULDQ2006 or PS3DQ0004. <code>catalog.py</code> interpolates flow along <i>Q</i> &prop; &radic;<i>P</i>, recomputes gallons per acre (GPA) at 20 in spacing, and generates 547 candidate settings on a 5 psi grid. A validator reports no violations on four checks: square-root law, sampled GPA cells, droplet class monotone in pressure, and ranges. Compromises: the TP65 droplet class uses the 80&deg; column (D3), DGX40 contributes flow only (D4), the TeeJet rows (TP65, XR110, DGX40) were transcribed from chart images kept in <code>Docs/</code>, the ULD and 3D rows come from Hypro sales sheets [R:teejet] that classify under S572.1 rather than S572.3, and spray angles are nominal (D5); the 3D family is modeled with 100&deg;. XR droplet classes use the 110&deg; column (D35), except size 035, where only the 80&deg; tip (XR80035) is on the chart. D-numbers refer to the decision log (Section 12).</p>
+
+<h3>4.2 Simulator</h3>
+<p>The simulator composes first-order relationships. Section 5 gives the flow, rate and parameter relationships and the assumptions. The droplet volume spectrum is log-normal, with approximate class-center volume median diameters (VMD) for the ASABE S572.3 classes [R:s572]. Terminal velocity uses a Schiller&ndash;Naumann drag correlation [R:schiller]. Evaporation follows the <i>d</i><sup>2</sup> law with a wet-bulb depression coefficient; [R:williamson] is an agricultural spray-droplet evaporation simulation of this kind. The wet-bulb temperature uses Stull's approximation [R:stull]. Droplets leave the nozzle at <i>v</i><sub>0</sub> = 0.6&radic;(2<i>P</i>/&rho;<sub>w</sub>) and relax toward their terminal velocity <i>V</i><sub>t</sub> under linear drag (D10). Size bins displaced more than 0.5 m cross-track count as drift. Coverage assumes random stain placement as in [R:cerruto16]; the closed form is the standard Boolean (Poisson) expression, checked against Monte Carlo placement in the tests,</p>
+<p class="eq"><i>C</i> = 1 &minus; exp(&minus;<i>N</i>&middot;E[&pi;<i>s</i><sup>2</sup>/4]/<i>A</i>), &nbsp; <i>s</i> = SF&middot;<i>d</i>, &nbsp; SF ~ U[1.6, 2.2] per card, &nbsp; <i>d</i> &ge; 50 &micro;m,</p>
+<p>where <i>N</i> is the number of droplets on the card area <i>A</i> and <i>s</i> the stain diameter of a droplet of diameter <i>d</i>. The range of the spread factor SF is a modeling choice. SF is drawn when the card is sprayed, so no controller can know it in advance. It is the noise floor that recurs throughout this report. Hidden mismatch (gusts from a first-order autoregressive process, AR(1), canopy interception, nozzle wear) has one level (none, low, med, high) and is never seen by the model.</p>
+
+<h3>4.3 Dataset and predictive model</h3>
+<p>Dataset v1 has {{dataset_rows}} simulator rows: Latin-hypercube conditions over the operating ranges, settings drawn uniformly from the 547 candidates, no hidden mismatch. Features are raw conditions, cross- and along-track wind, catalog-derived flow, VMD and angle, and physics features (wet-bulb depression, <i>H</i>/<i>V</i><sub>t</sub>, |<i>U</i><sub>cross</sub>|<i>H</i>/<i>V</i><sub>t</sub>, GPA/VMD, with <i>H</i> the boom height and <i>U</i><sub>cross</sub> the crosswind). We compare ridge regression, random forest and LightGBM [R:lightgbm]. The interval comes from quantile LightGBM with conformal calibration (conformalized quantile regression, CQR) [R:cqr]. Splits are a random 80/20 hold-out and three grouped splits that withhold wind above 5 m/s, the 3D family, and the hot-dry regime. {{model_headline}}</p>
+<div class="caption"><b>Table #model.</b> Coverage error (mean absolute error, MAE, in percentage points, pp) on held-out data against sampled outcomes; bold marks the best model. "vs expected" is LightGBM's MAE against the noise-free expected coverage. Target: MAE &le; 3 pp and below ridge.</div>
+<table class="keep">
 <tr><th>Split</th><th class="num">Ridge</th><th class="num">Random forest</th><th class="num">LightGBM</th><th class="num">LightGBM vs expected</th><th class="num">Drift MAE (fraction)</th><th class="num">Shift MAE (mm)</th></tr>
 {{model_rows}}
 </table>
-<p><b>The 3 pp target sits close to a floor set by the simulator.</b> Because of the per-card spread factor no model can beat {{noise_floor}} pp against sampled outcomes; LightGBM's {{lgb_rand_mae}} pp is {{gap_to_floor}} pp above it, and against the noise-free expectation its MAE is {{lgb_exp_mae}} pp (ridge {{ridge_exp_mae}} pp). Withholding regimes barely moves coverage error ({{grp_min}} to {{grp_max}} pp) but raises drift error from {{drift_rand}} to {{drift_u5}} (wind above 5 m/s withheld) and shift error from {{shift_rand}} to {{shift_u5}} mm, so drift estimates are least reliable at high wind. {{sens_pass}} of {{sens_total}} sensitivity sweeps pass; they check direction, not magnitude.</p>
+<p><b>The 3 pp target sits close to a floor set by the simulator.</b> Because of the per-card spread factor no model can beat {{noise_floor}} pp against sampled outcomes over all rows, or {{noise_floor_test}} pp on the random-split test rows. On those rows LightGBM's {{lgb_rand_mae3}} pp is {{gap_to_floor}} pp above the floor; against the noise-free expectation its MAE is {{lgb_exp_mae}} pp (ridge {{ridge_exp_mae}} pp). Withholding regimes barely moves the coverage error ({{grp_min}} to {{grp_max}} pp). It raises the drift error from {{drift_rand}} to {{drift_u5}} and the shift error from {{shift_rand}} to {{shift_u5}} mm when wind above 5 m/s is withheld, so drift estimates are least reliable at high wind. {{sens_pass}} of {{sens_total}} sensitivity sweeps pass; they check direction, not magnitude (@fig:parity).</p>
 <figure>
-<img src="{{fig_model_parity}}" alt="Parity plots of the LightGBM model" style="max-width:52%">
-<figcaption><b>Figure #parity.</b> LightGBM against simulator on held-out rows: four outputs on the random split (top), coverage on the withheld regimes (bottom left three) and coverage MAE by split and model (bottom right; dotted: 3 pp target).</figcaption>
+<img src="{{fig_model_parity}}" alt="Parity plots of the LightGBM model" style="max-width:74%">
+<figcaption><b>Figure #parity.</b> LightGBM against simulator on held-out rows: four outputs on the random split (top), coverage on the withheld regimes (bottom left three), and coverage MAE by split and model (bottom right; dotted: 3 pp target).</figcaption>
 </figure>
 
-<h3>3.4 Selector and scenarios</h3>
-<p>The selector implements Eq. (2) of the proposal: it scores every catalog candidate, keeps those with <i>C</i>&#770; + <i>b</i> &minus; <i>m</i> &ge; <i>C</i><sub>req</sub>, and minimizes &lambda;&middot;drift<sub>n</sub> + (1 &minus; &lambda;)&middot;volume<sub>n</sub> (min-max normalized over the feasible set; &lambda; = 0.6). The margin <i>m</i> is the lower half-width of the prediction interval, floored at 1.5 pp; if nothing is feasible it returns the highest-coverage setting and flags the segment. The scenario library generates 40-segment passes with AR(1) wind and gust bursts, rotating wind direction, diurnal temperature and humidity, and back-and-forth headings, in six presets (<code>calm_morning</code>, <code>gusty_afternoon</code>, <code>hot_dry</code>, <code>crosswind_shift</code>, <code>marginal_limits</code>, <code>inversion_evening</code>); the parameters are plausible regime choices, not measured weather statistics.</p>
+<h3>4.4 Selector and scenarios</h3>
+<p>The selector implements Eq. (2) of the proposal, with the feedback correction <i>b</i> added:</p>
+<p class="eq"><i>u</i>* = arg min<sub><i>u</i> &isin; <i>U</i></sub> &lambda;<i>D&#770;</i>(<i>x</i>, <i>u</i>) + (1 &minus; &lambda;)<i>V</i>(<i>u</i>) &nbsp; subject to &nbsp; <i>C&#770;</i>(<i>x</i>, <i>u</i>) + <i>b</i> &minus; <i>m</i> &ge; <i>C</i><sub>req</sub>.</p>
+<p>Here <i>x</i> are the conditions, <i>U</i> the catalog settings, <i>D&#770;</i> and <i>V</i> predicted drift and volume, both normalized over the feasible set, and &lambda; = {{sel_lambda}}. The margin <i>m</i> is the lower half-width of the prediction interval, at least 1.5 pp. If nothing is feasible it returns the highest-coverage setting and flags the segment. The scenario library generates 40-segment passes with time-correlated wind and gust bursts, rotating wind direction, changing temperature and humidity, and back-and-forth headings. The six presets are <code>calm_morning</code>, <code>gusty_afternoon</code>, <code>hot_dry</code>, <code>crosswind_shift</code>, <code>marginal_limits</code> and <code>inversion_evening</code>. The hot, dry preset reflects that such air speeds evaporation and raises drift potential [R:unl]. All preset parameters are plausible choices, not measured weather statistics.</p>
 {{selector_block}}
 
-<h3>3.5 WSP renderer and public data</h3>
-<p>The renderer turns the droplets on a card into an RGB image and an exact mask (76 &times; 26 mm, 600 dpi). Each detectable droplet leaves an area-preserving elliptical stain of diameter SF&middot;<i>d</i>; degradations (warp, illumination, blur, noise, JPEG) come in <code>scanner</code> and <code>phone</code> profiles (@fig:wsp). Over 100 undegraded cards, mask coverage matches the analytic Boolean value to a mean absolute 0.14 pp. The Sim&otilde;es et al. record [7] provides {{simoes_n}} synthetic cards with polygon labels (CC BY 4.0; {{simoes_droplets}} droplets; coverage {{simoes_cov_min}}% to {{simoes_cov_max}}%, mean {{simoes_cov_mean}}%), which we use as an out-of-generator test.</p>
+<h3>4.5 WSP renderer and public data</h3>
+<p>The renderer turns the droplets on a simulated card into an RGB image and an exact mask (76 &times; 26 mm, 600 dpi). Each detectable droplet leaves an area-preserving elliptical stain of diameter SF&middot;<i>d</i>. Degradations (warp, illumination, blur, noise, JPEG) come in <code>scanner</code> and <code>phone</code> profiles (@fig:wsp). Over 100 undegraded cards, mask coverage matches the analytic Boolean value to a mean absolute 0.14 pp. The Sim&otilde;es et al. record [R:simoes] provides {{simoes_n}} synthetic cards with polygon labels (CC BY 4.0; {{simoes_droplets}} droplets; coverage {{simoes_cov_min}}% to {{simoes_cov_max}}%, mean {{simoes_cov_mean}}%), which we use as an out-of-generator test. Simulated cards have been used before to study stain overlap and to estimate deposits [R:cerruto16,cerruto19].</p>
 
-<h3>3.6 Post-spray verification</h3>
-<p>B0 is a classical pipeline: card detection with perspective correction, illumination flattening, an (R&minus;B) stain channel thresholded with Otsu's method [2,17], opening, and a distance-transform watershed for stain counts and Dv0.1/0.5/0.9. B1 is a U-Net with a lightweight pretrained encoder [8] that segments stains on tiles; coverage is the stained share of the mask. Both flag saturated cards. Coverage, not stain counts, is the quantity the loop uses: count errors are large for both readers wherever stains touch.</p>
+<h3>4.6 Post-spray verification</h3>
+<p>Two card readers (verifiers) measure a card image. <b>B0</b> is a classical pipeline: card detection with perspective correction, illumination flattening, an (R&minus;B) stain channel thresholded with Otsu's method [R:zhu,otsu], opening, and a distance-transform watershed for stain counts and sizes. <b>B1</b> is a U-Net with a lightweight pretrained encoder that segments stains on tiles; coverage is the stained share of the mask. U-Net was chosen because it outperformed SegNet, PSPNet and DeepLabv3+ on a dedicated WSP dataset [R:gao]. Both flag saturated cards. The loop uses coverage, not stain counts: separating touching stains is a weak point of current methods (77.8% segmentation accuracy on cards below 25% coverage for one method [R:xun]), and count errors are large for both readers.</p>
 {{verification_block}}
 
-<h2>4 Closed-Loop Results</h2>
+<h3>4.7 Feedback</h3>
+<p>The fast loop implements Eq. (3) of the proposal. After segment <i>k</i> the error <i>e<sub>k</sub></i> is the card reading <i>C<sub>k</sub></i> minus the raw model prediction <i>C&#770;<sub>k</sub></i>, and a running average <i>b</i> of it corrects the next prediction:</p>
+<p class="eq"><i>e<sub>k</sub></i> = <i>C<sub>k</sub></i> &minus; <i>C&#770;<sub>k</sub></i>, &nbsp; <i>b</i><sub><i>k</i>+1</sub> = (1 &minus; &alpha;)<i>b<sub>k</sub></i> + &alpha;<i>e<sub>k</sub></i>, &nbsp; <i>C&#770;</i>&prime;<sub><i>k</i>+1</sub>(<i>x</i>, <i>u</i>) = <i>C&#770;</i>(<i>x</i>, <i>u</i>) + <i>b</i><sub><i>k</i>+1</sub>,</p>
+<p>with &alpha; = {{fb_alpha}} and |<i>b</i>| limited to {{fb_clip}} pp. There is one <i>b</i> per regime, a crosswind range ({{fb_bins}}) times a droplet group ({{fb_groups}}; ASABE class letters), and it acts once the regime has {{fb_warm}} cards. A regime with no card yet takes {{fb_damp}}% of the field-wide <i>b</i>. The slow loop keeps the offline model frozen and, after each pass, adds a coverage offset fitted to all cards so far. The offset is fitted per regime and shrunk toward a global offset and toward zero (prior sd {{fb_prior}} pp).</p>
+
+<h2>5 Domain Validation</h2>
+<p>This section states which application-technology relationships the simulator contains, checks them against reference values and expected trends, and says what those checks can and cannot show.</p>
+<h3>5.1 Parameter integration and physical relationships</h3>
+<p>The physics-informed simulator integrates environmental, machine, and spray-system parameters to estimate application performance under varying operating conditions. Environmental inputs include wind speed, wind direction, temperature, and relative humidity, which influence droplet transport and evaporation. Machine parameters include travel speed and boom height, which affect application rate and droplet displacement. Spray-system inputs include nozzle family, nozzle size, and operating pressure, with flow rate, droplet classification, and nominal spray angle derived from the manufacturer catalog described in Section 4.1.</p>
+<p>These parameters interact through physical relationships rather than acting as independent predictors. Wind speed and direction determine cross-track and along-track wind components relative to machine travel, while boom height influences the distance droplets travel before deposition. Droplet size affects terminal settling velocity, evaporation, and susceptibility to wind displacement. Nozzle configuration and pressure influence flow rate and droplet characteristics, connecting operating conditions to predicted coverage and drift.</p>
+<h3>5.2 Application rate and flow relationships</h3>
+<p>Application rate is calculated from nozzle flow rate, machine travel speed, and nozzle spacing [R:teejet]:</p>
+<p class="eq">GPA = 5940<i>Q</i>/(<i>vW</i>)</p>
+<p>where <i>Q</i> is nozzle flow rate (gallons per minute, GPM), <i>v</i> is travel speed (MPH), and <i>W</i> is nozzle spacing (inches), fixed at 20 inches for the modeled boom configuration. For example, a nozzle operating at 0.40 GPM and 5 MPH produces an application rate of {{gpa_example}} GPA. For a selected nozzle, flow rate varies approximately with the square root of operating pressure:</p>
+<p class="eq"><i>Q</i> = <i>Q</i><sub>ref</sub>&radic;(<i>P</i>/<i>P</i><sub>ref</sub>)</p>
+<p>where <i>Q</i><sub>ref</sub> is the reference flow rate at pressure <i>P</i><sub>ref</sub>, and <i>P</i> is operating pressure. At constant travel speed, increasing pressure increases nozzle flow and application rate, while increasing travel speed reduces application rate at constant flow. Nozzle-dependent droplet characteristics are provided through the catalog, allowing changes in operating conditions to influence modeled coverage and drift.</p>
+<h3>5.3 Checks against reference values and trends</h3>
+<p>@tab:anchors compares the simulator with reference terminal velocities and with accepted drift bands. The first simulator version used the displacement <i>U</i>&middot;<i>H</i>/<i>V</i><sub>t</sub> and failed this check: 87% of a medium spray drifted at 2 m/s. Adding the nozzle exit velocity brought it to 8% without retuning the 0.5 m threshold (D10). @fig:trends shows the trends the proposal requires: coverage rises with applied volume, and drift rises with wind speed, release height and the fine-droplet share. The {{sim_tests}} simulator tests check each of these as a sweep, the anchors, the Boolean coverage formula against Monte Carlo stain placement, and seeded determinism.</p>
+<div class="twoup"><div style="flex:1"><div class="caption"><b>Table #anchors.</b> Physical anchors checked by tests. Values are computed from the code at build time; drift at 15 GPA, 2 m/s crosswind, <i>H</i> = 0.5 m, 25 &deg;C, 50% RH, 40 psi, mean of 6 seeds. Plausibility checks, not field validation.</div>
+<table>
+<tr><th>Quantity</th><th>Accepted</th><th class="num">Simulator</th></tr>
+{{anchor_rows}}
+</table>
+</div><div style="flex:1.45"><figure style="margin:0">
+<img src="{{fig_sim_trends}}" alt="Simulator trend curves">
+<figcaption><b>Figure #trends.</b> Simulator trends. (a) Coverage rises with application rate and falls for coarser classes at equal volume. (b) Drift against crosswind. (c) Drift rises with boom height. (d) For a 90 &micro;m spray, coverage falls with temperature and rises with humidity.</figcaption>
+</figure></div></div>
+<h3>5.4 Modeling assumptions and simplifications</h3>
+<p>The simulator assumes fixed 20-inch nozzle spacing and uses the five nozzle families represented in the manufacturer catalog. Droplet-size distributions are approximated using a log-normal distribution based on ASABE S572.3 spray classifications [R:s572]. Droplet transport and evaporation are modeled using simplified physical relationships rather than computational fluid dynamics. Simulated drift is defined using a 0.5 m cross-track displacement threshold rather than direct measurement of field-scale off-target deposition. WSP coverage assumes spatially random droplet placement, with uncertainty in stain formation represented by a per-card spread factor. Hidden disturbances, including wind gusts, canopy interception, and nozzle wear, are included to evaluate robustness under imperfect operating information. These assumptions support simulation-based evaluation but do not establish field validation.</p>
+<h3>5.5 What these checks can and cannot show</h3>
+<p>They show that the simulator follows the encoded relationships, that its terminal velocities and drift fractions lie inside the accepted bands, and that its outputs move in the physically expected direction. They do not show that a simulated coverage or drift value matches a field measurement. The bands are wide, the drift definition is a threshold rather than a deposition measurement, and spray angle and pattern overlap are not modeled beyond a minimum boom height. The checks are evidence of plausibility. Field trials would be needed for validation and are outside the scope of this project.</p>
+
+<h2>6 Closed-Loop Results</h2>
 {{closed_loop_block}}
 
-<h3>4.1 Demonstration</h3>
-<div class="twoup" style="align-items:center">
-<div style="flex:0.6"><figure style="margin:0"><img src="{{fig_demo_live_top}}" alt="Streamlit demo"><figcaption><b>Figure #demo.</b> Demo app (midterm screenshot): scenario <code>gusty_afternoon</code>, high mismatch, fast policy, segment 15 of 40, with chosen setting, selector reasoning, rendered card and the coverage values.</figcaption></figure></div>
-<div style="flex:1.35"><p>The Streamlit app <code>app/main.py</code> runs a pass segment by segment and shows every decision: conditions, the chosen setting and why (feasible candidates, top-5 ranking), the rendered card with the reader's mask, and predicted, corrected, measured and true coverage. The <b>Field run</b> tab runs one pass under a chosen preset, mismatch level, control strategy (<code>open</code>, <code>fast</code>, <code>fast_slow</code> with a table of what the slow loop learned between passes, fair <code>oracle</code>, <code>oracle_card</code>, <code>best_fixed</code>) and card reader (classical, U-Net, noisy), with animated field and card replays. <b>Compare strategies</b> runs several strategies on the same hidden realization. <b>How the simulator works</b> shows the physics for a chosen nozzle. A sidebar expander, <b>Advanced controller options</b>, exposes the extensions of Section 5 as opt-in controls (travel speed, boom height, wind forecast <code>last</code> / <code>ewma</code> / <code>ar1</code> / <code>ar1+gust</code>), on the same grids as the evaluation scripts; all are off by default and leave the run bit-identical when off (D17).</p>
-{{app_block}}</div>
-</div>
+<h2>7 The Application</h2>
+{{app_section}}
 
-<h2>5 Extensions</h2>
-<p>Four extensions beyond the proposal were built as opt-in options and evaluated with paired comparisons on the same seeds and 95% paired-bootstrap CIs. None is adopted by default: three are negative results, and travel speed is inconclusive.</p>
-<h3>5.1 Travel speed as a controlled setting</h3>
+<h2>8 Extensions</h2>
+<p>Eight extensions beyond the proposal were built as opt-in library options and studied in simulation. None changes the library defaults, so the results of Section 6 stand without them. Their verdicts differ:</p>
+<ul>
+<li><b>Not adopted:</b> boom height, the wind forecaster and the hybrid predictor (negative results), and travel speed (inconclusive); Sections 8.1&ndash;8.4.</li>
+<li><b>Positive, opt-in:</b> the larger GPU-trained model gives a small closed-loop gain at a small cost in drift. Every main number in this report uses the original model (v1); Section 8.5.</li>
+<li><b>Adopted in the app only:</b> trained card feedback and reader calibration, on the held-out-seed evidence of Section 8.6. That evidence used one model-picked nozzle per field and a free rate, which is not the configuration of the app's Field run.</li>
+<li><b>Built, not evaluated:</b> fixed application rate; its closed-loop runs do not support a claim yet (Section 8.7).</li>
+</ul>
+<p>Differences are paired on the same simulated fields, with 95% paired-bootstrap CIs. Strategies have the code names of @tab:policies. @tab:score has {{n_ext_rows}} rows for extensions: the fixed rate takes two (library and app), and one adds the held nozzle and the operator advice, which are app features.</p>
+<h3>8.1 Travel speed as a controlled setting</h3>
 {{speed_block}}
-<h3>5.2 Boom height as a controlled setting</h3>
+<h3>8.2 Boom height as a controlled setting</h3>
 {{boom_block}}
-<h3>5.3 Short-horizon wind forecaster</h3>
+<h3>8.3 Short-horizon wind forecaster</h3>
 {{forecast_block}}
-<h3>5.4 Physics-first hybrid predictor</h3>
+<h3>8.4 Physics-first hybrid predictor</h3>
 {{hybrid_block}}
+<h3>8.5 Larger coverage model trained on a GPU</h3>
+{{v2_block}}
+<h3>8.6 Trained card feedback and reader calibration</h3>
+{{feedback_block}}
+<h3>8.7 Fixed application rate</h3>
+{{rate_block}}
 
-<h2>6 Final Scorecard</h2>
-<p>@tab:score lists every success criterion of the proposal (Table 1, targets quoted verbatim; the verification criterion is split into its parts) and the four extensions. Of {{n_rows}} rows, {{n_met}} are met, {{n_partial}} partial, {{n_missed}} missed, {{n_blocked}} blocked by data access, {{n_neg}} are extensions evaluated with a negative result, {{n_incon}} is an extension with inconclusive evidence, and {{n_pending}} wait for an input. The same table, as text, is in <code>results/scorecard.md</code>. <span class="st met">met</span>: target satisfied (inside the simulator); <span class="st partial">partial</span>: some sub-targets met; <span class="st missed">missed</span>; <span class="st blocked">blocked</span>: outside dependency; <span class="st neg">done-negative</span>: evaluated, negative result, not adopted; <span class="st incon">inconclusive, not adopted</span>: evidence too weak either way.</p>
+<h2>9 Final Scorecard</h2>
+<p>@tab:score lists every success criterion of the proposal (Table 1, targets quoted verbatim, the verification and closed-loop criteria split into their parts), followed by the extensions and app features. {{score_counts}} All results are from simulation. The same table with the source file of every row is in <code>results/scorecard.md</code>.</p>
 <div class="caption"><b>Table #score.</b> Final scorecard. Fair oracle = reference; card-aware oracle = unreachable bound. Brackets are 95% paired-bootstrap CIs.</div>
 {{scorecard_table}}
 
-<h2>7 Negative Results</h2>
+<h2>10 Negative Results</h2>
+<p>These are results from the simulated evaluation. Each changed a design decision or limited a claim.</p>
 <ol>{{neg_list}}</ol>
 
-<h2>8 Limitations</h2>
+<h2>11 Discussion and Limitations</h2>
+<h3>11.1 What the results show</h3>
 <ul>
-<li><b>Simulator-internal and partly circular.</b> Plant, training data, renderer and hidden mismatch come from one hand-built simulator, fit to published trends, not a validated drift model. The experiments test whether the control logic behaves as designed when the model is wrong in a known, low-dimensional way; they do not measure field efficacy. The mismatch is injected by us and is of the kind the bias and offset are built to absorb (a coverage offset that persists over a pass, with a mean that persists across passes). Inversions, boom roll, nozzle clogging and card-placement error are not tested. Scenarios are a synthetic generator, not weather records. The hybrid's exact physics base is the plant itself, so its exact-base rows are an upper bound.</li>
-<li><b>The oracle defines the result.</b> Against the fair oracle the closed-loop criterion is met; against the card-aware oracle it is missed on volume, because that oracle sees the per-card spread factor; the fair oracle itself uses {{fair_over_card}} more volume than it. With a stricter fair oracle (q = 0.05) recovery shrinks but the criterion still holds. The fair-oracle definition and its q = 0.1 risk level were fixed before the grid ran.</li>
-<li><b>No real annotated cards.</b> The two annotated real cards are in a restricted Zenodo record (D9). The real-card criterion (&le; 5 pp) is untested, and sim-to-real transfer of B0 and B1 is unmeasured; the proposal cites a drop from 57.06% to 40.81% for YOLOv8 from synthetic to real cards [7].</li>
-<li><b>Out-of-generator class agreement is missed.</b> On the Sim&otilde;es synthetic cards B1 reaches {{b1s_mae}} pp MAE but {{b1s_agree}}% class agreement (B0: {{b0s_mae}} pp, {{b0s_agree}}%), against a 90% target. Both underread at 15&ndash;50% coverage, where few cards exist, and the Sim&otilde;es pixel scale is inferred.</li>
-<li><b>The default loop verifier is a noise model.</b> The closed-loop grid uses perfect coverage plus Gaussian error calibrated to B0, which omits heavy-tailed failures and domain shift; the rendered-card runs have only 5 seeds.</li>
-<li><b>Same class, same physics.</b> Spray angle and pattern overlap are not modeled (beyond the boom-height overlap constraint), so families with the same droplet class and flow are indistinguishable to the selector.</li>
+<li><b>The loop does what it was designed to do, inside the simulator.</b> With injected mismatch the fast + slow loop recovers {{fs_rec}} of the gap between the open loop and the fair oracle at {{fs_vol}} volume. The control logic corrects a model that is wrong in a known way.</li>
+<li><b>Most of the remaining shortfall is noise that no controller can remove.</b> Three results point the same way: the within-pass residual variance does not shrink over five passes, a perfect gust forecast does not raise success, and the fair oracle uses {{fair_over_card}} more volume than the card-aware oracle.</li>
+<li><b>The calibrated interval makes the selector reliable.</b> The learned model with its interval meets the requirement more often than the exact simulator physics used without an interval (Section 4.4), because the margin has to cover card noise.</li>
+<li><b>More control freedom did not give less drift with the deployable models.</b> With the nominal and learned models the selector spends the boom-height freedom mainly on volume (Section 8.2).</li>
+<li><b>Card reading is the weakest link for a real deployment.</b> Both readers meet the targets on our own cards. On out-of-generator cards both miss the class-agreement target, and real cards are untested.</li>
+</ul>
+<h3>11.2 Limitations</h3>
+<ul>
+<li><b>Simulator-internal and partly circular.</b> Plant, training data, renderer and hidden mismatch come from one hand-built simulator, fit to published trends. The experiments test whether the control logic behaves as designed when the model is wrong in a known, low-dimensional way; they do not measure field efficacy. The mismatch is of the kind the correction and offset are built to absorb (a coverage offset that persists over a pass, with a mean that persists across passes). Inversions, boom roll, nozzle clogging and card-placement error are not tested. The hybrid's exact physics base is the plant itself, so its exact-base rows are an upper bound.</li>
+<li><b>Some parameters have no source.</b> The spread-factor range U[1.6, 2.2] and the per-card draw are modeling choices that no cited source supports; they set the noise floor and therefore the size of the oracle gap.</li>
+<li><b>The oracle defines the result.</b> Against the fair oracle the closed-loop criterion is met. Against the card-aware oracle it is missed on volume. With a stricter fair oracle (q = 0.05) recovery shrinks but the criterion still holds. A first evaluation on the same scenario seeds had missed the criterion against the card-aware oracle (fast + slow {{first_fs_rec}} recovery; fast {{first_f_rec}} at {{first_f_vol}} volume). The fair oracle and the new slow loop were designed after that result, so the rerun is not blind to it (Section 6).</li>
+<li><b>Feedback does not always help.</b> With no mismatch the fast loop lowers the share on target ({{fast_none}} against the open loop). The pooled result is driven by med and high mismatch.</li>
+<li><b>No real annotated cards.</b> The annotated real cards are in restricted files that the team has no access to, and no real-card files are in the repository. The real-card criterion (&le; 5 pp) is untested, and sim-to-real transfer of B0 and B1 is unmeasured. Sim&otilde;es et al. report that the droplet-detection precision of YOLOv8 drops from 57.06% on their synthetic test split to 40.81% on real cards [R:simoes].</li>
+<li><b>Out-of-generator class agreement is missed.</b> On the Sim&otilde;es synthetic cards B1 reaches {{b1s_mae}} pp MAE but {{b1s_agree}}% class agreement (B0: {{b0s_mae}} pp, {{b0s_agree}}%), against a 90% target. Few of those cards lie at 30&ndash;50% coverage, and their pixel scale is inferred.</li>
+<li><b>The main grid uses a measurement-error proxy.</b> Its card reading is true coverage plus Gaussian error calibrated to B0, which omits heavy-tailed failures and domain shift. Direct image-based runs with B0 and B1 have only 5 seeds. The grid covers four of the six presets.</li>
+<li><b>Same class, same physics.</b> Spray angle and pattern overlap are not modeled (beyond the boom-height overlap constraint), so nozzles with the same droplet class and flow are indistinguishable to the selector.</li>
+<li><b>The app's default configuration is not the evaluated configuration.</b> The Field run with a held nozzle and a target rate has no multi-seed evaluation, and no operator has tested the app (Section 7.4).</li>
 </ul>
 
-<h2>9 Key Decisions</h2>
-<p>The decision log (<code>Docs/decisions.md</code>) holds {{n_decisions}} entries, each resolving an ambiguity or recording a design choice. D1&ndash;D5 fix conventions and catalog gaps; D6 deferred speed control; D7&ndash;D8 record the compressed schedule and the Python toolchain; D9 reports the real-card criterion as untested rather than estimating it; D10 adds nozzle exit velocity so medium droplets no longer drift implausibly (87% to 8% at 2 m/s). After the midterm: D11 and D12 add travel speed and boom height as optional settings; D13 the wind forecaster; D14 the hybrid predictor; D15 the fair oracle as the reference of the closed-loop criterion; D16 the residual-offset slow loop that replaced the LightGBM refit; D17 the app's opt-in controller options. Each post-midterm entry records its evaluation verdict.</p>
-
-<h2>10 Project Management and Contributions</h2>
-<p>Tools follow the proposal: a GitHub repository with review before merge, a Microsoft Teams channel, the decision log and an AI-use log ({{ai_log_rows}} entries). After the midterm the M3&ndash;M4 work (B1 GPU training, slow-loop redesign, fair oracle and the full closed-loop rerun) was completed, and the four extensions were added and evaluated. The real-card evaluation remains blocked by data access.</p>
-<div class="caption"><b>Table #contrib.</b> Contributions. Modules implemented by AI agents are owned and reviewed by the named member.</div>
-<table class="big">
-<tr><th style="width:12%">Member</th><th style="width:28%">Responsibilities</th><th style="width:60%">Work completed</th></tr>
-<tr><td><b>Emery Brewer</b> (remote)</td><td>System specification, physics relationships, scenario rationale, selector ownership, domain validation.</td>
-<td>Authored the parameter specification and early simulations that define <code>spec.yaml</code> and the simulator physics; owner of the catalog, scenario library and selector. <span class="confirm">TEAM TO CONFIRM</span> review of the speed and boom-height relationships (D11, D12) and the domain-validation text.</td></tr>
-<tr><td><b>Junjie Ao</b></td><td>Simulator and dataset pipeline; predictive model ownership.</td>
-<td>Owner of the simulator, dataset v1 and the <code>SprayModel</code> (LightGBM with conformal interval, baselines, grouped-split evaluation) and of the hybrid predictor evaluation (D14). <span class="confirm">TEAM TO CONFIRM</span> his own authoring and review.</td></tr>
-<tr><td><b>Kinjalk Parth</b></td><td>WSP renderer; verification; feedback and loop; integration and experiments; orchestration of AI-assisted work.</td>
-<td>Contracts, decision log, renderer, B0, B1 (GPU training), Sim&otilde;es loader, feedback (fast loop, residual slow loop), loop harness with fair oracle, closed-loop grid, forecaster and extension experiments, Streamlit app, this report; review and merge of all work packages.</td></tr>
+<h2>12 Key Decisions</h2>
+<p>The decision log (<code>Docs/decisions.md</code>) holds {{n_decisions}} entries (D1&ndash;D{{n_decisions}}). Each records an issue, the decision, the simulated evidence and what was not tested. @tab:decisions groups them.</p>
+<div class="caption"><b>Table #decisions.</b> Decisions by theme.</div>
+<table class="keep">
+<tr><th style="width:20%">Theme</th><th style="width:17%">Entries</th><th>Decision and reason</th></tr>
+<tr><td>Conventions and catalog</td><td>D1&ndash;D5, D35</td><td>Wind-direction and drift definitions, catalog gaps, nominal spray angles; nozzles shown by product code.</td></tr>
+<tr><td>Schedule and tools</td><td>D7, D8</td><td>Compressed schedule after a late start; Python toolchain.</td></tr>
+<tr><td>Physics</td><td>D10</td><td>Nozzle exit velocity added, so medium droplets no longer drift implausibly (87% to 8% at 2 m/s).</td></tr>
+<tr><td>Evaluation honesty</td><td>D9, D15</td><td>The real-card criterion is reported as untested rather than estimated. The fair oracle replaces a first oracle that saw card noise no controller can know.</td></tr>
+<tr><td>Feedback</td><td>D16, D29&ndash;D31</td><td>Slow loop redesigned as a shrunk offset on a frozen model. Trained card feedback, with reader calibration from closed-loop cards, adopted in the app only.</td></tr>
+<tr><td>Optional control and models</td><td>D6, D11&ndash;D14, D17, D18</td><td>Travel speed, boom height, wind forecast, hybrid predictor and GPU-trained XGBoost model, all opt-in and off by default.</td></tr>
+<tr><td>One nozzle and advice</td><td>D19, D20</td><td>The app holds one nozzle for a field, because a boom carries one. It advises which of pressure, speed and boom height to change.</td></tr>
+<tr><td>App structure and consistency</td><td>D21&ndash;D28, D33, D36&ndash;D39, D43, D44, D46</td><td>Three views, one number and one definition per quantity, live dashboard and replay, what each correction rests on and what it changed, mph for speed, multi-seed comparison with its own model-picked nozzle.</td></tr>
+<tr><td>Application rate</td><td>D32, D34, D40&ndash;D42, D45</td><td>Two fixed-rate mechanisms were built in parallel and merged. The Field run uses the target rate with widening search bands and a closest-rate fallback with a warning.</td></tr>
 </table>
 
-<h2>11 AI-Use Disclosure</h2>
-<p>The course permits AI use, and this project uses it heavily. Plans, contracts, simulator, catalog transcription, model, selector, scenarios, renderer, both verifiers, feedback, loop, experiments, app, tests and this report were produced by Claude models (Claude Opus as orchestrator and reviewer, Claude Sonnet and Opus models as implementation agents) under the team's direction; {{ai_log_rows}} sessions are recorded in <code>Docs/ai_usage_log.md</code> (Appendix A). Team members set the scope, resolve ambiguities in the decision log, review the modules they own, and are responsible for every claim here. Numbers are read from results files at build time; the only typed numbers are the midterm end-to-end run, the test-suite count and the app run time from the browser check, each with its source in <code>reports/final/build.py</code>.</p>
+<h2>13 Management and Contributions</h2>
+<p><b>Process.</b> The project used a GitHub repository with pull requests, a Microsoft Teams channel, the decision log and an AI-use log ({{ai_log_rows}} entries). The proposal planned a review of every merge by another member. The three pull requests have no recorded GitHub review. Every new library feature is opt-in and leaves earlier results unchanged. @tab:milestones gives the milestone status and @tab:contrib the contributions.</p>
+<div class="caption"><b>Table #milestones.</b> Milestones of the proposal and their status.</div>
+<table class="keep">
+<tr><th style="width:22%">Milestone (due)</th><th style="width:15%">Status</th><th>What was delivered</th></tr>
+<tr><td>M1 Specification freeze (Oct 2)</td><td>done Oct 18, 16 days late</td><td>Variables, units, ranges, thresholds, record schemas, repository and public data.</td></tr>
+<tr><td>M2 Baselines (Oct 16)</td><td>done Oct 18, 2 days late</td><td>Simulator and dataset v1, baseline models, scenario library, renderer, classical reader B0.</td></tr>
+<tr><td>M3 Components (Oct 30)</td><td>done except real cards (no access)</td><td>Model with error analysis, selector on the learned model, GPU-trained reader B1 on synthetic cards, feedback module. Real cards were not evaluated: the team has no access to the restricted files.</td></tr>
+<tr><td>M4 Integrated loop (Nov 20)</td><td>done Oct 19</td><td>Full loop end to end; open-loop, closed-loop and oracle experiments with 20 seeds.</td></tr>
+<tr><td>M5 Final deliverables (Dec 9)</td><td>delivered with this report</td><td>This report, the project poster and the demonstration app.</td></tr>
+</table>
+<div class="caption"><b>Table #contrib.</b> Contributions. Much of the code was written with AI assistants (Section 15); the table names the member who authored, directed or reviewed the work.</div>
+<table class="keep">
+<tr><th style="width:13%">Member</th><th style="width:27%">Responsibilities</th><th style="width:60%">Work completed</th></tr>
+<tr><td><b>Emery Brewer</b></td><td>System specification, application-technology relationships, scenario rationale, selector, domain validation.</td>
+<td>Authored the parameter specification (<i>CoverageAIDraftParameters.pdf</i>) and the early simulations (<i>ProjectDeliveryProposal.pdf</i>) that define <code>spec.yaml</code> and the simulator physics. Catalog, scenario library and selector: produced by AI agents; the catalog values, preset rationale, selector, and speed and boom-height results were reviewed, as stated in the midterm report. Wrote the physics text of Section 5 (parameter integration, rate and flow, assumptions). Authored the app update of PR #3 with AI assistants: Machine setup sidebar, product codes, mph, target spray rate, live dashboard (D34&ndash;D44).</td></tr>
+<tr><td><b>Junjie Ao</b></td><td>Simulator and dataset pipeline; predictive model.</td>
+<td>Simulator, dataset v1, the <code>SprayModel</code> (LightGBM with conformal interval, baselines, grouped-split evaluation) and the hybrid predictor (D14): produced by AI agents; these modules and their modeling decisions were reviewed, as stated in the midterm report. Clarified the scope of the closed-loop validation (measurement-error proxy against image-based runs) and the M3 status in the midterm report.</td></tr>
+<tr><td><b>Kinjalk Parth</b></td><td>WSP renderer, verification, feedback and loop; integration and experiments; direction of AI-assisted work.</td>
+<td>Directed and reviewed the AI agents that produced much of the following: contracts, decision log, renderer, B0, B1 (GPU training), Sim&otilde;es loader, feedback (fast loop and residual slow loop), loop harness with fair oracle, closed-loop grid, forecaster and other extension experiments, GPU model v2, trained feedback and reader calibration, fixed-rate evaluation, Streamlit app and its rework, merge of the two app versions (D45, D46), the poster, this report.</td></tr>
+</table>
+
+<h2>14 Conclusion and Future Work</h2>
+<p>The project built the proposed loop end to end and tested it in simulation. A learned model with a calibrated interval, a constrained selector, a card reader and two feedback loops run without manual steps, and the app shows every decision. Under injected mismatch the fast + slow loop meets the closed-loop criterion against the fair oracle ({{fs_rec}} gap recovery at {{fs_vol}} volume). At high mismatch it meets the coverage requirement in {{fs_met_high}} of segments, against {{open_met_high}} for the model alone. This is the rerun of a first evaluation that had missed the criterion (Section 6), and with no or low mismatch feedback gives no gain. The model, the selector ({{sel_range}}) and card reading on our own cards meet their targets. Card reading outside our generator misses its class-agreement target, and real cards and field behavior are untested.</p>
+<p><b>Future work</b>, in order of how much it would change the claims:</p>
+<ul>
+<li><b>Real cards.</b> Evaluate B0 and B1 on annotated real cards, for example our own sprayed and annotated cards.</li>
+<li><b>Field and sprayer tests.</b> Measure deposition and drift to test the simulator, then the loop. A flow meter is needed to hold a rate when nozzles wear.</li>
+<li><b>On-machine sensing.</b> Replace the card with a real-time deposition sensor [R:li21] and integrate with a rate controller.</li>
+<li><b>Image-based closed loop.</b> Run B0 and B1 in the loop with 20 seeds and all six presets, including scenarios that trigger re-treatment, which no evaluation run has exercised.</li>
+<li><b>The app's defaults.</b> Evaluate the held nozzle, the target rate and the operator advice across seeds, compare the two fixed-rate mechanisms, and test the app with operators.</li>
+<li><b>Physics.</b> Add spray angle and pattern overlap, so nozzles of the same class and flow differ.</li>
+</ul>
+
+<h2>15 AI-Use Disclosure</h2>
+<p>The course permits AI use, and this project uses it heavily. Plans, contracts, simulator, catalog transcription, model, selector, scenarios, renderer, both readers, feedback, loop, experiments, app, tests, the poster and this report were produced largely by AI assistants under the team's direction: Claude models (Opus as orchestrator and reviewer; Opus, Sonnet, Haiku and Fable models as implementation agents), and for the app update of PR #3 the Copilot SDK assistant and a GPT model. {{ai_log_rows}} sessions are recorded in <code>Docs/ai_usage_log.md</code> (Appendix A). Team members set the scope, resolve ambiguities in the decision log, and are responsible for every claim here. Numbers are read from results files at build time, except for a few quoted facts from the decision log and two counts read from a screenshot, whose sources are noted in <code>reports/final/build.py</code>.</p>
+
+<h2>16 Acknowledgement</h2>
+<p>We thank Dr. Reid and the ABE 598 guest lecturers for their guidance and feedback.</p>
 
 <h2>References</h2>
 <ol class="refs">
-<li>A. S. Felsot, J. B. Unsworth, J. B. H. J. Linders, G. Roberts, D. Rautman, C. Harris, and E. Carazo. Agrochemical spray drift; assessment and mitigation&mdash;A review. <i>J. Environ. Sci. Health, Part B</i>, 46(1):1&ndash;23, 2011.</li>
-<li>H. Zhu, M. Salyani, and R. D. Fox. A portable scanning system for evaluation of spray deposit distribution. <i>Computers and Electronics in Agriculture</i>, 76:38&ndash;43, 2011. doi:10.1016/j.compag.2011.01.003.</li>
-<li>ANSI/ASABE S572.3. Spray Nozzle Classification by Droplet Spectra. ASABE, St. Joseph, MI, 2020.</li>
-<li>Kansas State University Research and Extension. Droplet Size Calibration: A New Approach to Effective Spraying. Publication MF2869.</li>
-<li>E. Cerruto, S. Failla, D. Longo, and G. Manetto. Simulation of water sensitive papers for spray analysis. <i>CIGR Journal</i>, 18(4), 2016.</li>
-<li>E. Cerruto, G. Manetto, D. Longo, S. Failla, and R. Papa. A model to estimate the spray deposit by simulated water sensitive papers. <i>Crop Protection</i>, 124:104861, 2019. doi:10.1016/j.cropro.2019.104861.</li>
-<li>I. Sim&otilde;es, A. J. Sousa, A. Baltazar, and F. Santos. Spray quality assessment on water-sensitive paper comparing AI and classical computer vision methods. <i>Agriculture</i>, 15(3):261, 2025. doi:10.3390/agriculture15030261; data: doi:10.5281/zenodo.13995950.</li>
-<li>Q. Gao, M. Sozzi, and F. Marinello. U-Net-based semantic segmentation and concave point detection for adhesive droplets on water-sensitive paper. University of Padova research record, 2025. hdl:11577/3569369.</li>
-<li>L. Schiller and A. Naumann. &Uuml;ber die grundlegenden Berechnungen bei der Schwerkraftaufbereitung. <i>Z. Ver. Dtsch. Ing.</i>, 77:318&ndash;320, 1933.</li>
-<li>R. E. Williamson and E. D. Threadgill. A simulation for the dynamics of evaporating spray droplets in agricultural spraying. <i>Trans. ASAE</i>, 17(2):254&ndash;261, 1974.</li>
-<li>R. Stull. Wet-bulb temperature from relative humidity and air temperature. <i>J. Appl. Meteorol. Climatol.</i>, 50(11):2267&ndash;2269, 2011. doi:10.1175/JAMC-D-11-0143.1.</li>
-<li>TeeJet Technologies, Spray Nozzles Catalog 51A (TP, XR, DGX rate charts); Hypro (Pentair), ULD and 3D nozzle sales sheets.</li>
-<li>University of Nebraska&ndash;Lincoln Extension. Temperature, humidity and evaporation of spray droplets, G1773.</li>
-<li>U.S. EPA. Mitigation menu measure descriptions. epa.gov/pesticides/mitigation-menu-measure-descriptions.</li>
-<li>G. Ke et al. LightGBM: a highly efficient gradient boosting decision tree. <i>Advances in Neural Information Processing Systems</i> 30, 2017.</li>
-<li>Y. Romano, E. Patterson, and E. J. Cand&egrave;s. Conformalized quantile regression. <i>Advances in Neural Information Processing Systems</i> 32, 2019.</li>
-<li>N. Otsu. A threshold selection method from gray-level histograms. <i>IEEE Trans. Systems, Man, and Cybernetics</i>, 9(1):62&ndash;66, 1979.</li>
+<li data-key="felsot">A. S. Felsot, J. B. Unsworth, J. B. H. J. Linders, G. Roberts, D. Rautman, C. Harris, and E. Carazo. Agrochemical spray drift; assessment and mitigation&mdash;A review. <i>J. Environ. Sci. Health, Part B</i>, 46(1):1&ndash;23, 2011. doi:10.1080/03601234.2010.515161.</li>
+<li data-key="zhu">H. Zhu, M. Salyani, and R. D. Fox. A portable scanning system for evaluation of spray deposit distribution. <i>Computers and Electronics in Agriculture</i>, 76(1):38&ndash;43, 2011. doi:10.1016/j.compag.2011.01.003.</li>
+<li data-key="s572">ANSI/ASABE S572.3 FEB2020. Spray Nozzle Classification by Droplet Spectra. ASABE, St. Joseph, MI, 2020.</li>
+<li data-key="cerruto16">E. Cerruto, S. Failla, D. Longo, and G. Manetto. Simulation of water sensitive papers for spray analysis. <i>Agricultural Engineering International: CIGR Journal</i>, 18(4):22&ndash;29, 2016.</li>
+<li data-key="cerruto19">E. Cerruto, G. Manetto, D. Longo, S. Failla, and R. Papa. A model to estimate the spray deposit by simulated water sensitive papers. <i>Crop Protection</i>, 124:104861, 2019. doi:10.1016/j.cropro.2019.104861.</li>
+<li data-key="simoes">I. Sim&otilde;es, A. J. Sousa, A. Baltazar, and F. Santos. Spray quality assessment on water-sensitive paper comparing AI and classical computer vision methods. <i>Agriculture</i>, 15(3):261, 2025. doi:10.3390/agriculture15030261; data: doi:10.5281/zenodo.13995950.</li>
+<li data-key="gao">Q. Gao, M. Sozzi, and F. Marinello. U-Net-based semantic segmentation and concave point detection for adhesive droplets on water-sensitive paper. In <i>AIIA 2025: Biosystems Engineering for the Green Transition</i>, 2025. hdl:11577/3569369.</li>
+<li data-key="schiller">L. Schiller and A. Naumann. &Uuml;ber die grundlegenden Berechnungen bei der Schwerkraftaufbereitung. <i>Z. Ver. Dtsch. Ing.</i>, 77:318, 1933.</li>
+<li data-key="williamson">R. E. Williamson and E. D. Threadgill. A simulation for the dynamics of evaporating spray droplets in agricultural spraying. <i>Trans. ASAE</i>, 17(2):254&ndash;261, 1974. doi:10.13031/2013.36835.</li>
+<li data-key="stull">R. Stull. Wet-bulb temperature from relative humidity and air temperature. <i>J. Appl. Meteorol. Climatol.</i>, 50(11):2267&ndash;2269, 2011. doi:10.1175/JAMC-D-11-0143.1.</li>
+<li data-key="teejet">TeeJet Technologies. Catalog 51A (LI51A), 2014; Hypro (Pentair). ULD and 3D nozzle sales sheets.</li>
+<li data-key="unl">G. R. Kruger, R. N. Klein, C. L. Ogg, and B. C. Vieira. Spray drift of pesticides. Nebraska Extension publication G1773, University of Nebraska&ndash;Lincoln, revised 2019. extensionpubs.unl.edu/publication/g1773/na/html/view.</li>
+<li data-key="lightgbm">G. Ke, Q. Meng, T. Finley, T. Wang, W. Chen, W. Ma, Q. Ye, and T.-Y. Liu. LightGBM: a highly efficient gradient boosting decision tree. <i>Advances in Neural Information Processing Systems</i> 30, 2017.</li>
+<li data-key="cqr">Y. Romano, E. Patterson, and E. J. Cand&egrave;s. Conformalized quantile regression. <i>Advances in Neural Information Processing Systems</i> 32, 2019.</li>
+<li data-key="otsu">N. Otsu. A threshold selection method from gray-level histograms. <i>IEEE Trans. Systems, Man, and Cybernetics</i>, 9(1):62&ndash;66, 1979. doi:10.1109/TSMC.1979.4310076.</li>
+<li data-key="snapcard">C. Nansen, J. C. Ferguson, J. Moore, L. Groves, R. Emery, N. Garel, and A. Hewitt. Optimizing pesticide spray coverage using a novel web and smartphone tool, SnapCard. <i>Agronomy for Sustainable Development</i>, 35(3):1075&ndash;1085, 2015. doi:10.1007/s13593-015-0309-y.</li>
+<li data-key="dropleaf">B. B. Machado, G. Spadon, M. S. Arruda, W. N. Gon&ccedil;alves, A. C. P. L. F. Carvalho, and J. F. Rodrigues-Jr. A smartphone application to measure the quality of pest control spraying machines via image analysis. In <i>Proc. 33rd Annual ACM Symposium on Applied Computing</i>, pp. 956&ndash;963, 2018. doi:10.1145/3167132.3167237.</li>
+<li data-key="bradley">K. Bradley. A final report on dicamba-injured soybean acres. <i>Integrated Pest &amp; Crop Management</i>, University of Missouri, October 30, 2017. ipm.missouri.edu/cropPest/2017/10/final_report_dicamba_injured_soybean.</li>
+<li data-key="epa17">U.S. Environmental Protection Agency. Dicamba/auxin formulations: an update on label changes in response to reported incidents. Pesticide Program Dialogue Committee meeting slides, November 1, 2017.</li>
+<li data-key="li21">L. Li, R. Zhang, L. Chen, T. Yi, G. Xu, D. Xue, Q. Tang, L. Zhang, A. J. Hewitt, and Y. An. Development of sensor system for real-time measurement of droplet deposition of agricultural sprayers. <i>International Journal of Agricultural and Biological Engineering</i>, 14(5):19&ndash;26, 2021. doi:10.25165/j.ijabe.20211405.5528.</li>
+<li data-key="xun">L. Xun and E. Gil. A novel methodology for water-sensitive papers analysis focusing on the segmentation of overlapping droplets to better characterize deposition pattern. <i>Crop Protection</i>, 176:106492, 2024. doi:10.1016/j.cropro.2023.106492.</li>
+<li data-key="xgb">T. Chen and C. Guestrin. XGBoost: a scalable tree boosting system. In <i>Proc. 22nd ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining</i>, pp. 785&ndash;794, 2016. doi:10.1145/2939672.2939785.</li>
 </ol>
-<p class="note">References [1]&ndash;[8] reuse the proposal's [1], [2], [8], [10], [11], [14], [9], [12]; the rest are sources used in the code or project documents. <span class="confirm">TEAM TO CONFIRM references [9]&ndash;[11] and [15]&ndash;[17]</span></p>
 
-<h2 class="pb">Appendix A: AI Usage Log</h2>
-<p class="note">Reproduced from <code>Docs/ai_usage_log.md</code> at build time ({{ai_log_rows}} sessions).</p>
+<h2>Appendix A: AI Usage Log</h2>
+<p class="note">Reproduced from <code>Docs/ai_usage_log.md</code> at build time ({{ai_log_rows}} sessions). Work package and decision numbers (WP, D) refer to the project plan and the decision log.</p>
 {{ai_log_table}}
+
+<h2>Appendix B: Detail Tables and Figures</h2>
+{{appendix_tables}}
 
 </body>
 </html>

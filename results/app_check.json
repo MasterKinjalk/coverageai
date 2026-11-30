@@ -1,0 +1,771 @@
+{
+ "what": "Check of the Streamlit app in a headless browser. Simulation only. Every number is from a single app run: an anecdote, not evidence.",
+ "made_by": "experiments/report_screenshots.py --check",
+ "date": "2026-11-30",
+ "streamlit": "1.66.0",
+ "browser": "Chrome/158.0.8127.38",
+ "python": "3.14.10",
+ "os": "Windows-11-10.0.26200-SP0",
+ "commit": "b736e473a62ed35331c4d39860f1f1664210dcf7",
+ "branch": "finish-handoff",
+ "working_tree": "The checked code is this commit plus uncommitted changes, which hold the D46 fix (Compare strategies has its own nozzle input) and the two display fixes of 2026-11-30: the Spray volume tile shows the tolerance that was set, and travel speed in mph has one decimal.",
+ "uncommitted_code_files": [
+  "app/labels.py",
+  "app/main.py",
+  "src/coverageai/app_logic.py"
+ ],
+ "summary": {
+  "pass": 35,
+  "fail": 0
+ },
+ "timing_note": "Pass times are the ones the app shows after a run of 40 sections with paper cards. They include drawing and reading the cards. The b0 and b1 readers ran on the CPU: the app loads the U-Net with UNetVerifier(), whose default device is the CPU. torch 2.11.0+cu128, CUDA available: True (NVIDIA GeForce RTX 5070 Ti). The machine may have been loaded by a test run at the same time.",
+ "timings": {
+  "perfect": {
+   "first run": "Showing the last run (0.8 s).",
+   "run again": "Showing the last run (0.9 s)."
+  },
+  "noisy": {
+   "first run": "Showing the last run (0.9 s).",
+   "run again": "Showing the last run (0.9 s)."
+  },
+  "b0": {
+   "first run": "Showing the last run (16.2 s).",
+   "run again": "Showing the last run (15.2 s)."
+  },
+  "b1": {
+   "first run": "Showing the last run (27.3 s).",
+   "run again": "Showing the last run (27.3 s)."
+  }
+ },
+ "screenshot_setup": {
+  "url_parameters": {
+   "preset": "gusty_afternoon",
+   "seed": 1,
+   "mismatch": "med",
+   "policy": "fast",
+   "nozzle": "PS3DQ0004",
+   "verifier": "b0"
+  },
+  "other_inputs": "app defaults: target rate 20 gal/acre within 5%, 40 psi, target coverage 30%, priority 0.6, calibrated reader, trained card feedback",
+  "section_shown": 22,
+  "how_chosen": "App defaults with one change, the nozzle. The nozzles named in the task were tried in their order (PS3DQ0004, TP6506, ULDQ2006). The first one was kept for which a model-only pass without hidden surprises had no section with an unreachable 20 gal/acre rate and no section where the model expected to miss the 30% target. PS3DQ0004: 0 and 0 of 40 sections. TP6506: 0 and 39. ULDQ2006: 0 and 40. The rule uses the model's plan. The listing it came from also printed simulated outcomes without hidden surprises, so they were seen, but they were not used. The pass with hidden surprises had not been run when the choice was made.",
+  "compare": "5 seeds (1 to 5), four default strategies, nozzle picked by the model for each field, card images not read (true coverage), same weather and surprises",
+  "nozzle_lab": "the lab's own default inputs"
+ },
+ "screenshot_setup_run": {
+  "note": "One run, an anecdote.",
+  "kpis": {
+   "Sections on target": "33 / 40 (82% by actual coverage)",
+   "Average coverage": "36.1% (card reading 37.6%)",
+   "Spray volume": "19.5gal/acre (target 20.0 ± 5%)",
+   "Drift": "11.3% (of sprayed volume)",
+   "Needs re-spraying": "0 (sections with a poor card)",
+   "Recommendations": "1 (cards below target)"
+  },
+  "warnings": [],
+  "status": "Showing the last run (14.5 s)."
+ },
+ "default_setup_run": {
+  "note": "What the app shows with no change to any input. One run, an anecdote.",
+  "sidebar": [
+   "Run pass",
+   "Showing the last run (13.0 s).",
+   "WEATHER CONDITIONS",
+   "Weather scenario",
+   "Moderate mean wind with frequent gust bursts; warm, moderately dry.",
+   "MACHINE SETUP",
+   "Nozzle",
+   "Target spray rate (gal/acre)",
+   "20.00",
+   "1.00",
+   "80.00",
+   "Target travel speed (mph)",
+   "10.00",
+   "5.00",
+   "18.50",
+   "Target pressure (psi)",
+   "40.00",
+   "10.00",
+   "115.00",
+   "Starting boom height (m)",
+   "0.55",
+   "0.30",
+   "0.75",
+   "MODEL SELECTION",
+   "Random seed",
+   "Hidden surprises",
+   "Medium",
+   "None",
+   "High",
+   "Control strategy",
+   "Target coverage (%)",
+   "30.0",
+   "15.0",
+   "50.0",
+   "Priority: save water ↔ reduce drift",
+   "0.60",
+   "0.00",
+   "1.00",
+   "GPA target tolerance (%)",
+   "5.00"
+  ],
+  "kpis": {
+   "Sections on target": "0 / 40 (0% by actual coverage)",
+   "Average coverage": "13.6% (card reading 16.4%)",
+   "Spray volume": "9.0gal/acre (target 20.0 ± 5%)",
+   "Drift": "42.1% (of sprayed volume)",
+   "Needs re-spraying": "13 (sections with a poor card)",
+   "Recommendations": "40 (cards below target)"
+  },
+  "warnings": [
+   "Automatic pressure, speed and boom adjustment could not reach the target rate (20.0 gal/acre within 5%) in 40 section(s). The pass ran at the closest available rates: section 1 (closest 9.0 gal/acre); section 2 (closest 9.0 gal/acre); section 3 (closest 9.0 gal/acre); section 4 (closest 9.0 gal/acre); section 5 (closest 9.0 gal/acre); 35 more. Average rate: 9.0 gal/acre.",
+   "Recommendation. Target not reachable with this nozzle. Best: Lower the boom 0.55 to 0.52 m (-0.03 m) (coverage about 19%); re-spray or fit a larger nozzle."
+  ],
+  "status": "Showing the last run (13.0 s)."
+ },
+ "seen_by_eye": [
+  "Feedback loop tab: the title of the chart of coverage gained by feedback is cut off at its top edge.",
+  "Feedback loop tab: at a 1320 px window the last legend entries of the first two charts are cut off. At 1500 px they fit.",
+  "Dashboard: at a 1240 px window (782 px dashboard) the Spray System Setup card runs under the heading LIVE FEEDBACK ADJUSTMENTS. At 1400 px it does not.",
+  "Section detail: at a 1320 px window the wind compass overlaps the conditions table. At 1500 px it does not.",
+  "Boom height is in inches on the dashboard, and in metres in the sidebar, the replay and Section detail.",
+  "Compare: the bar chart cuts the longest strategy name at 230 px (labelLimit in charts.policy_bars), at any window width. The table shows it in full. The table scrolls sideways at normal page widths (the page is at most 1500 px wide).",
+  "The dashboard uses st.components.v1.html. Streamlit logs that it is deprecated with removal after 2026-06-01."
+ ],
+ "checks": [
+  {
+   "id": "policy_open",
+   "what": "Field run with strategy open: the pass runs",
+   "result": "pass",
+   "detail": {
+    "status": "Showing the last run (0.6 s).",
+    "kpis": {
+     "Sections on target": "33 / 40 (82% by actual coverage)",
+     "Average coverage": "36.0% (card reading 36.0%)",
+     "Spray volume": "19.5gal/acre (target 20.0 ± 5%)",
+     "Drift": "11.3% (of sprayed volume)",
+     "Needs re-spraying": "0 (sections with a poor card)",
+     "Recommendations": "7 (cards below target)"
+    }
+   }
+  },
+  {
+   "id": "policy_fast",
+   "what": "Field run with strategy fast: the pass runs",
+   "result": "pass",
+   "detail": {
+    "status": "Showing the last run (0.9 s).",
+    "kpis": {
+     "Sections on target": "34 / 40 (85% by actual coverage)",
+     "Average coverage": "36.5% (card reading 36.5%)",
+     "Spray volume": "19.7gal/acre (target 20.0 ± 5%)",
+     "Drift": "11.1% (of sprayed volume)",
+     "Needs re-spraying": "0 (sections with a poor card)",
+     "Recommendations": "6 (cards below target)"
+    }
+   }
+  },
+  {
+   "id": "policy_fast_slow",
+   "what": "Field run with strategy fast_slow: the pass runs",
+   "result": "pass",
+   "detail": {
+    "status": "Showing the last run (2.9 s).",
+    "kpis": {
+     "Sections on target": "35 / 40 (88% by actual coverage)",
+     "Average coverage": "37.0% (card reading 37.0%)",
+     "Spray volume": "19.9gal/acre (target 20.0 ± 5%)",
+     "Drift": "11.4% (of sprayed volume)",
+     "Needs re-spraying": "0 (sections with a poor card)",
+     "Recommendations": "5 (cards below target)"
+    }
+   }
+  },
+  {
+   "id": "policy_oracle",
+   "what": "Field run with strategy oracle: the pass runs",
+   "result": "pass",
+   "detail": {
+    "status": "Showing the last run (0.5 s).",
+    "kpis": {
+     "Sections on target": "37 / 40 (92% by actual coverage)",
+     "Average coverage": "37.1% (card reading 37.1%)",
+     "Spray volume": "20.0gal/acre (target 20.0 ± 5%)",
+     "Drift": "10.8% (of sprayed volume)",
+     "Needs re-spraying": "0 (sections with a poor card)",
+     "Recommendations": "3 (cards below target)"
+    }
+   }
+  },
+  {
+   "id": "policy_oracle_card",
+   "what": "Field run with strategy oracle_card: the pass runs",
+   "result": "pass",
+   "detail": {
+    "status": "Showing the last run (0.5 s).",
+    "kpis": {
+     "Sections on target": "37 / 40 (92% by actual coverage)",
+     "Average coverage": "36.2% (card reading 36.2%)",
+     "Spray volume": "19.6gal/acre (target 20.0 ± 5%)",
+     "Drift": "11.2% (of sprayed volume)",
+     "Needs re-spraying": "0 (sections with a poor card)",
+     "Recommendations": "3 (cards below target)"
+    }
+   }
+  },
+  {
+   "id": "policy_best_fixed",
+   "what": "Field run with strategy best_fixed: blocked with a message, no pass runs",
+   "result": "pass",
+   "detail": {
+    "messages": [
+     "The single best nozzle strategy picks its own nozzle and cannot hold a target spray rate. A pass does not run with this strategy.",
+     "The run failed: No pass was run because the single best nozzle strategy cannot enforce the requested GPA target. Choose another strategy."
+    ],
+    "kpis": {}
+   }
+  },
+  {
+   "id": "reader_perfect",
+   "what": "Field run with card reader perfect, paper cards shown, 40 sections, run twice",
+   "result": "pass",
+   "detail": {
+    "first_run": "Showing the last run (0.8 s).",
+    "run_again": "Showing the last run (0.9 s).",
+    "kpis": {
+     "Sections on target": "34 / 40 (85% by actual coverage)",
+     "Average coverage": "36.5% (card reading 36.5%)",
+     "Spray volume": "19.7gal/acre (target 20.0 ± 5%)",
+     "Drift": "11.1% (of sprayed volume)",
+     "Needs re-spraying": "0 (sections with a poor card)",
+     "Recommendations": "6 (cards below target)"
+    },
+    "page_open_to_settled_s": 8.1
+   }
+  },
+  {
+   "id": "reader_noisy",
+   "what": "Field run with card reader noisy, paper cards shown, 40 sections, run twice",
+   "result": "pass",
+   "detail": {
+    "first_run": "Showing the last run (0.9 s).",
+    "run_again": "Showing the last run (0.9 s).",
+    "kpis": {
+     "Sections on target": "34 / 40 (85% by actual coverage)",
+     "Average coverage": "36.4% (card reading 36.6%)",
+     "Spray volume": "19.6gal/acre (target 20.0 ± 5%)",
+     "Drift": "11.2% (of sprayed volume)",
+     "Needs re-spraying": "0 (sections with a poor card)",
+     "Recommendations": "3 (cards below target)"
+    },
+    "page_open_to_settled_s": 8.7
+   }
+  },
+  {
+   "id": "reader_b0",
+   "what": "Field run with card reader b0, paper cards shown, 40 sections, run twice",
+   "result": "pass",
+   "detail": {
+    "first_run": "Showing the last run (16.2 s).",
+    "run_again": "Showing the last run (15.2 s).",
+    "kpis": {
+     "Sections on target": "33 / 40 (82% by actual coverage)",
+     "Average coverage": "36.1% (card reading 37.6%)",
+     "Spray volume": "19.5gal/acre (target 20.0 ± 5%)",
+     "Drift": "11.3% (of sprayed volume)",
+     "Needs re-spraying": "0 (sections with a poor card)",
+     "Recommendations": "1 (cards below target)"
+    },
+    "page_open_to_settled_s": 20.5
+   }
+  },
+  {
+   "id": "reader_b1",
+   "what": "Field run with card reader b1, paper cards shown, 40 sections, run twice",
+   "result": "pass",
+   "detail": {
+    "first_run": "Showing the last run (27.3 s).",
+    "run_again": "Showing the last run (27.3 s).",
+    "kpis": {
+     "Sections on target": "34 / 40 (85% by actual coverage)",
+     "Average coverage": "36.5% (card reading 36.4%)",
+     "Spray volume": "19.7gal/acre (target 20.0 ± 5%)",
+     "Drift": "11.1% (of sprayed volume)",
+     "Needs re-spraying": "0 (sections with a poor card)",
+     "Recommendations": "7 (cards below target)"
+    },
+    "page_open_to_settled_s": 34.1
+   }
+  },
+  {
+   "id": "preset_calm_morning",
+   "what": "Field run with weather preset calm_morning",
+   "result": "pass",
+   "detail": {
+    "weather_shown": "Calm morning",
+    "kpis": {
+     "Sections on target": "39 / 40 (98% by actual coverage)",
+     "Average coverage": "39.2% (card reading 39.2%)",
+     "Spray volume": "19.2gal/acre (target 20.0 ± 5%)",
+     "Drift": "4.6% (of sprayed volume)",
+     "Needs re-spraying": "0 (sections with a poor card)",
+     "Recommendations": "1 (cards below target)"
+    },
+    "warnings": []
+   }
+  },
+  {
+   "id": "preset_gusty_afternoon",
+   "what": "Field run with weather preset gusty_afternoon",
+   "result": "pass",
+   "detail": {
+    "weather_shown": "Gusty afternoon",
+    "kpis": {
+     "Sections on target": "34 / 40 (85% by actual coverage)",
+     "Average coverage": "36.5% (card reading 36.5%)",
+     "Spray volume": "19.7gal/acre (target 20.0 ± 5%)",
+     "Drift": "11.1% (of sprayed volume)",
+     "Needs re-spraying": "0 (sections with a poor card)",
+     "Recommendations": "6 (cards below target)"
+    },
+    "warnings": []
+   }
+  },
+  {
+   "id": "preset_hot_dry",
+   "what": "Field run with weather preset hot_dry",
+   "result": "pass",
+   "detail": {
+    "weather_shown": "Hot and dry",
+    "kpis": {
+     "Sections on target": "37 / 40 (92% by actual coverage)",
+     "Average coverage": "37.1% (card reading 37.1%)",
+     "Spray volume": "19.9gal/acre (target 20.0 ± 5%)",
+     "Drift": "10.8% (of sprayed volume)",
+     "Needs re-spraying": "0 (sections with a poor card)",
+     "Recommendations": "3 (cards below target)"
+    },
+    "warnings": []
+   }
+  },
+  {
+   "id": "preset_crosswind_shift",
+   "what": "Field run with weather preset crosswind_shift",
+   "result": "pass",
+   "detail": {
+    "weather_shown": "Shifting crosswind",
+    "kpis": {
+     "Sections on target": "40 / 40 (100% by actual coverage)",
+     "Average coverage": "39.4% (card reading 39.4%)",
+     "Spray volume": "19.5gal/acre (target 20.0 ± 5%)",
+     "Drift": "5.7% (of sprayed volume)",
+     "Needs re-spraying": "0 (sections with a poor card)",
+     "Recommendations": "0 (cards below target)"
+    },
+    "warnings": []
+   }
+  },
+  {
+   "id": "preset_marginal_limits",
+   "what": "Field run with weather preset marginal_limits",
+   "result": "pass",
+   "detail": {
+    "weather_shown": "Wind near legal limit",
+    "kpis": {
+     "Sections on target": "36 / 40 (90% by actual coverage)",
+     "Average coverage": "36.7% (card reading 36.7%)",
+     "Spray volume": "20.0gal/acre (target 20.0 ± 5%)",
+     "Drift": "11.5% (of sprayed volume)",
+     "Needs re-spraying": "0 (sections with a poor card)",
+     "Recommendations": "4 (cards below target)"
+    },
+    "warnings": []
+   }
+  },
+  {
+   "id": "preset_inversion_evening",
+   "what": "Field run with weather preset inversion_evening",
+   "result": "pass",
+   "detail": {
+    "weather_shown": "Calm evening (inversion)",
+    "kpis": {
+     "Sections on target": "40 / 40 (100% by actual coverage)",
+     "Average coverage": "41.2% (card reading 41.2%)",
+     "Spray volume": "19.2gal/acre (target 20.0 ± 5%)",
+     "Drift": "1.8% (of sprayed volume)",
+     "Needs re-spraying": "0 (sections with a poor card)",
+     "Recommendations": "0 (cards below target)"
+    },
+    "warnings": []
+   }
+  },
+  {
+   "id": "default_setup_warns",
+   "what": "Default Field run (TP6501, 20 gal/acre): the app warns that the rate is not reached",
+   "result": "pass",
+   "detail": {
+    "kpis": {
+     "Sections on target": "0 / 40 (0% by actual coverage)",
+     "Average coverage": "13.6% (card reading 16.4%)",
+     "Spray volume": "9.0gal/acre (target 20.0 ± 5%)",
+     "Drift": "42.1% (of sprayed volume)",
+     "Needs re-spraying": "13 (sections with a poor card)",
+     "Recommendations": "40 (cards below target)"
+    },
+    "warnings": [
+     "Automatic pressure, speed and boom adjustment could not reach the target rate (20.0 gal/acre within 5%) in 40 section(s). The pass ran at the closest available rates: section 1 (closest 9.0 gal/acre); section 2 (closest 9.0 gal/acre); section 3 (closest 9.0 gal/acre); section 4 (closest 9.0 gal/acre); section 5 (closest 9.0 gal/acre); 35 more. Average rate: 9.0 gal/acre.",
+     "Recommendation. Target not reachable with this nozzle. Best: Lower the boom 0.55 to 0.52 m (-0.03 m) (coverage about 19%); re-spray or fit a larger nozzle."
+    ]
+   }
+  },
+  {
+   "id": "unreachable_rate_warns",
+   "what": "A target rate the nozzle cannot reach warns after the run",
+   "result": "pass",
+   "detail": {
+    "input": "PS3DQ0004, target rate slider moved to 80 gal/acre",
+    "stale_note_before_run": true,
+    "warnings_at_20_gal_acre": [],
+    "warnings_at_80_gal_acre": [
+     "Automatic pressure, speed and boom adjustment could not reach the target rate (80.0 gal/acre within 5%) in 40 section(s). The pass ran at the closest available rates: section 1 (closest 44.8 gal/acre); section 2 (closest 44.8 gal/acre); section 3 (closest 44.8 gal/acre); section 4 (closest 44.8 gal/acre); section 5 (closest 44.8 gal/acre); 35 more. Average rate: 44.8 gal/acre."
+    ],
+    "kpis": {
+     "Sections on target": "40 / 40 (100% by actual coverage)",
+     "Average coverage": "59.2% (card reading 59.2%)",
+     "Spray volume": "44.8gal/acre (target 80.0 ± 5%)",
+     "Drift": "38.3% (of sprayed volume)",
+     "Needs re-spraying": "0 (sections with a poor card)",
+     "Recommendations": "0 (cards below target)"
+    }
+   }
+  },
+  {
+   "id": "tolerance_shown_on_tile",
+   "what": "The Spray volume tile shows the GPA tolerance that was set",
+   "result": "pass",
+   "detail": {
+    "tolerance_input": "10%",
+    "spray_volume_tile": "19.7gal/acre (target 20.0 ± 10%)"
+   }
+  },
+  {
+   "id": "screenshot_setup_runs",
+   "what": "The setup of the screenshots runs (PS3DQ0004, image reader b0)",
+   "result": "pass",
+   "detail": {
+    "kpis": {
+     "Sections on target": "33 / 40 (82% by actual coverage)",
+     "Average coverage": "36.1% (card reading 37.6%)",
+     "Spray volume": "19.5gal/acre (target 20.0 ± 5%)",
+     "Drift": "11.3% (of sprayed volume)",
+     "Needs re-spraying": "0 (sections with a poor card)",
+     "Recommendations": "1 (cards below target)"
+    },
+    "warnings": [],
+    "status": "Showing the last run (14.5 s)."
+   }
+  },
+  {
+   "id": "dashboard_play",
+   "what": "Dashboard: Reset, Play and Pause work and the readouts follow",
+   "result": "pass",
+   "detail": {
+    "at_reset": {
+     "rpressure": "85 psi",
+     "rspeed": "8.7 mph",
+     "rgpa": "20.0 GPA",
+     "rboom": "19.7 in",
+     "rcoverage": "45.5 %",
+     "speed": "8.7 mph",
+     "boom": "20 in",
+     "pressure": "85 psi",
+     "coverage": "45.5 %",
+     "improvement": "+15.5 pp vs target",
+     "drift": "9.7 %",
+     "feedback": "Card reading meets target. No change recommended.",
+     "reading-section": "Section 1 / 40",
+     "status": "Section 1 / 40"
+    },
+    "after_4_s_of_play": {
+     "rpressure": "80 psi",
+     "rspeed": "8.7 mph",
+     "rgpa": "19.5 GPA",
+     "rboom": "19.7 in",
+     "rcoverage": "42.6 %",
+     "speed": "8.7 mph",
+     "boom": "20 in",
+     "pressure": "80 psi",
+     "coverage": "42.6 %",
+     "improvement": "+12.6 pp vs target",
+     "drift": "10.1 %",
+     "feedback": "Card reading meets target. No change recommended.",
+     "reading-section": "Section 5 / 40",
+     "status": "Section 5 / 40"
+    },
+    "pause_holds": true
+   }
+  },
+  {
+   "id": "dashboard_scrub",
+   "what": "Dashboard: clicking the scrub bar moves the readouts to that section",
+   "result": "pass",
+   "detail": {
+    "0.25": {
+     "rpressure": "80 psi",
+     "rspeed": "8.7 mph",
+     "rgpa": "19.5 GPA",
+     "rboom": "19.7 in",
+     "rcoverage": "36.4 %",
+     "speed": "8.7 mph",
+     "boom": "20 in",
+     "pressure": "80 psi",
+     "coverage": "36.4 %",
+     "improvement": "+6.4 pp vs target",
+     "drift": "10.1 %",
+     "feedback": "Card reading meets target. No change recommended.",
+     "reading-section": "Section 10 / 40",
+     "status": "Section 10 / 40"
+    },
+    "0.55": {
+     "rpressure": "80 psi",
+     "rspeed": "8.7 mph",
+     "rgpa": "19.5 GPA",
+     "rboom": "19.7 in",
+     "rcoverage": "43.2 %",
+     "speed": "8.7 mph",
+     "boom": "20 in",
+     "pressure": "80 psi",
+     "coverage": "43.2 %",
+     "improvement": "+13.2 pp vs target",
+     "drift": "10.1 %",
+     "feedback": "Card reading meets target. No change recommended.",
+     "reading-section": "Section 23 / 40",
+     "status": "Section 23 / 40"
+    },
+    "0.9": {
+     "rpressure": "80 psi",
+     "rspeed": "8.7 mph",
+     "rgpa": "19.5 GPA",
+     "rboom": "19.7 in",
+     "rcoverage": "36.9 %",
+     "speed": "8.7 mph",
+     "boom": "20 in",
+     "pressure": "80 psi",
+     "coverage": "36.9 %",
+     "improvement": "+6.9 pp vs target",
+     "drift": "9.7 %",
+     "feedback": "Card reading meets target. No change recommended.",
+     "reading-section": "Section 37 / 40",
+     "status": "Section 37 / 40"
+    }
+   }
+  },
+  {
+   "id": "replay_click_selects_section",
+   "what": "Clicking a section in the replay opens it in Section detail",
+   "result": "pass",
+   "detail": {
+    "22": {
+     "section_slider": 22,
+     "first_step": "1 · PREDICT\nSection 22\nModel predicts 39"
+    },
+    "7": {
+     "section_slider": 7,
+     "first_step": "1 · PREDICT\nSection 7\nModel predicts 38."
+    },
+    "35": {
+     "section_slider": 35,
+     "first_step": "1 · PREDICT\nSection 35\nModel predicts 40"
+    }
+   }
+  },
+  {
+   "id": "section_detail_speed",
+   "what": "Section detail shows the travel speed as 8.7 mph, with one decimal",
+   "result": "pass",
+   "detail": {
+    "section": 22,
+    "speeds_shown": [
+     "8.7 mph",
+     "8.7 mph"
+    ]
+   }
+  },
+  {
+   "id": "replay_loop_rows",
+   "what": "The replay shows the loop rows, with the Without feedback row",
+   "result": "pass",
+   "detail": {
+    "rows": "Model predicted\t39.3% (80% range 33 to 46) · drift 9.4%\nFeedback\t-0.4 pp → expects 38.9%\nbased on\ttrained model, 21 earlier cards (last -5.5 pp, average -0.3 pp)\nCard read\t36.8% (Good) · actual 34.2%\nCard − model\t-2.5 pp → correction for a section like this now -0.7 pp\nWithout feedback\tsame setting; feedback changed only the expected coverage\nSetting\tPS3DQ0004 at 80 psi, 8.7 mph, boom 0.50 m"
+   }
+  },
+  {
+   "id": "detail_tabs",
+   "what": "All detail tabs render without an exception",
+   "result": "pass",
+   "detail": {
+    "Section detail": {
+     "height_px": 784,
+     "tracebacks": []
+    },
+    "Recommendations": {
+     "height_px": 118,
+     "tracebacks": []
+    },
+    "Setting changes": {
+     "height_px": 150,
+     "tracebacks": []
+    },
+    "Previous run": {
+     "height_px": 56,
+     "tracebacks": []
+    },
+    "Feedback loop": {
+     "height_px": 1321,
+     "tracebacks": []
+    },
+    "All numbers": {
+     "height_px": 376,
+     "tracebacks": []
+    },
+    "Previous run, after a second run": {
+     "shows_table": true,
+     "tracebacks": []
+    }
+   }
+  },
+  {
+   "id": "csv_downloads",
+   "what": "Both CSV download buttons are present and give a 40-row file",
+   "result": "pass",
+   "detail": {
+    "buttons": [
+     "Download this table (CSV)",
+     "Download the full run log (CSV)"
+    ],
+    "files": {
+     "model_outputs_fast_seed1.csv": {
+      "data_rows": 40,
+      "columns": 19
+     },
+     "run_log_fast_seed1.csv": {
+      "data_rows": 40,
+      "columns": 59
+     }
+    }
+   }
+  },
+  {
+   "id": "learning_tab",
+   "what": "The Learning between passes tab renders for the learning strategy",
+   "result": "pass",
+   "detail": {
+    "tab_found": true
+   }
+  },
+  {
+   "id": "compare_1_seed",
+   "what": "Compare strategies with 1 seed(s), four strategies, model-picked nozzle",
+   "result": "pass",
+   "detail": {
+    "chips": "Scenario: Gusty afternoon\nHidden surprises: Medium\nSeed: 1\nTarget coverage: 30%\nCard reading: True coverage (card images not read)\nNozzle: One nozzle per field, picked by the model\nCard feedback: Trained model (XGBoost)",
+    "charts": 4,
+    "tables": 1,
+    "wall_s": 2.8,
+    "warnings": []
+   }
+  },
+  {
+   "id": "compare_3_seed",
+   "what": "Compare strategies with 3 seed(s), four strategies, model-picked nozzle",
+   "result": "pass",
+   "detail": {
+    "chips": "Scenario: Gusty afternoon\nHidden surprises: Medium\nSeed: 1 to 3 (3 fields)\nTarget coverage: 30%\nCard reading: True coverage (card images not read)\nNozzle: One nozzle per field, picked by the model\nCard feedback: Trained model (XGBoost)",
+    "charts": 3,
+    "tables": 1,
+    "wall_s": 4.2,
+    "warnings": []
+   }
+  },
+  {
+   "id": "compare_nozzle_warning",
+   "what": "Compare with TP6501: the page says the rows are alike and why",
+   "result": "pass",
+   "detail": {
+    "chips": "Scenario: Gusty afternoon\nHidden surprises: Medium\nSeed: 1\nTarget coverage: 30%\nCard reading: True coverage (card images not read)\nNozzle: TP6501\nCard feedback: Trained model (XGBoost)",
+    "warnings": [
+     "This nozzle reaches the target in no section, so every strategy sprays its highest-coverage setting and the rows are alike. Choose another nozzle, or let the model pick it."
+    ]
+   }
+  },
+  {
+   "id": "lab_updates",
+   "what": "Nozzle lab: the page updates when a control changes, with no Run button",
+   "result": "pass",
+   "detail": {
+    "Pressure": true,
+    "Wind speed": true,
+    "Boom height": true,
+    "Nozzle type": true,
+    "iframes_on_screen": 1,
+    "charts_on_screen": 0,
+    "text_at_start": "Nozzle: XR extended-range flat fan, size 04\nPressure: 40 psi\nWind: 3.0 m/s, crosswind, blowing left → right\nAir: 25.0 °C, 55 % humidity\nBoom: 0.50 m\nSpeed: 10.0 mph\nCARD COVERAGE\n22.3% Borderline\ntarget 30% not met \nSPRAY DRIFT\n8.9%\n7.7% blown, 1.2% evaporated \nSPRAY VOLUME\n11.9gal/acre\n111 L/ha · 0",
+    "text_at_end": "Nozzle: ULD air-induction (ultra-low drift), size 04\nPressure: 40 psi\nWind: 5.0 m/s, crosswind, blowing left → right\nAir: 25.0 °C, 55 % humidity\nBoom: 0.60 m\nSpeed: 10.0 mph\nCARD COVERAGE\n9.0% Poor\ntarget 30% not met \nSPRAY DRIFT\n0.0%\n0.0% blown, 0.0% evaporated \nSPRAY VOLUME\n11.9gal/acre\n111 L/ha ·"
+   }
+  },
+  {
+   "id": "url_parameters",
+   "what": "URL parameters set the inputs (catalog key XR-04 too), bad values fall back",
+   "result": "pass",
+   "detail": {
+    "params": {
+     "preset": "hot_dry",
+     "policy": "oracle",
+     "mismatch": "high",
+     "seed": 7,
+     "nozzle": "XR-04",
+     "verifier": "noisy",
+     "cards": 0,
+     "feedback": "rule",
+     "calibrate": 0
+    },
+    "select_boxes": {
+     "Weather scenario": "Hot and dry",
+     "Nozzle": "XR11004",
+     "Control strategy": "Knows hidden conditions (fair upper bound)",
+     "Coverage predictor": "Trained ML model",
+     "Card reader": "Noisy reading (simulated sensor)",
+     "Wind forecast": "Off (plan with the wind read at the section start)",
+     "Card feedback": "Running average of card errors"
+    },
+    "seed": "7",
+    "checkboxes": {
+     "Automatically adjust pressure, speed, and boom height": true,
+     "Show paper cards": false,
+     "Correct the card reader's known error": false
+    },
+    "invalid_values_fall_back_and_run": true
+   }
+  },
+  {
+   "id": "no_python_traceback",
+   "what": "No Python traceback on any page, and none from the app in the server log",
+   "result": "pass",
+   "detail": {
+    "server_log_errors": [],
+    "pages_with_a_traceback": [],
+    "closed_connection_notices": 1,
+    "note": "A closed connection notice is asyncio on Windows (WinError 10054) when the browser leaves a page. It comes from the test moving between pages and holds no app code."
+   }
+  },
+  {
+   "id": "no_js_console_errors",
+   "what": "No JavaScript exception or console error on any page",
+   "result": "pass",
+   "detail": {
+    "distinct_messages": {}
+   }
+  }
+ ],
+ "server_port_released": true
+}

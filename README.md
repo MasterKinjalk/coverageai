@@ -6,7 +6,7 @@
 
 Closed-loop precision spraying, evaluated in a physics-informed simulator (ABE 598, Fall 2026).
 
-![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776AB?logo=python&logoColor=white) ![uv](https://img.shields.io/badge/env-uv-DE5FE9) ![Streamlit](https://img.shields.io/badge/demo-Streamlit-FF4B4B?logo=streamlit&logoColor=white) ![LightGBM](https://img.shields.io/badge/model-LightGBM%20%2B%20CQR-2E8B57) ![PyTorch](https://img.shields.io/badge/vision-U--Net%20(PyTorch)-EE4C2C?logo=pytorch&logoColor=white) ![tests](https://img.shields.io/badge/tests-566%20passing-3ddc97)
+![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776AB?logo=python&logoColor=white) ![uv](https://img.shields.io/badge/env-uv-DE5FE9) ![Streamlit](https://img.shields.io/badge/demo-Streamlit-FF4B4B?logo=streamlit&logoColor=white) ![LightGBM](https://img.shields.io/badge/model-LightGBM%20%2B%20CQR-2E8B57) ![PyTorch](https://img.shields.io/badge/vision-U--Net%20(PyTorch)-EE4C2C?logo=pytorch&logoColor=white) ![tests](https://img.shields.io/badge/tests-594%20passing-3ddc97)
 
 <img src="Docs/media/field_run.gif" alt="Animated replay of a closed-loop field pass: coverage map filling in section by section, the paper card of the section being sprayed, and coverage, wind, drift and feedback charts" width="100%">
 
@@ -34,7 +34,7 @@ flowchart LR
     F["<b>5. Feed back</b><br/>fast loop: next section<br/>slow loop: between passes"] --> P
 ```
 
-Planning and design history: `PLAN.md`, `Docs/decisions.md` (D1 to D29). Open work for the next session: **`Docs/NEXT_STEPS.md`**.
+Planning and design history: `PLAN.md`, `Docs/decisions.md` (D1 to D46). Open work for the next session: **`Docs/NEXT_STEPS.md`**.
 
 ## See it in action
 
@@ -79,7 +79,7 @@ The **Field run** view has these parts, top to bottom:
 
 The Field run sidebar groups the inputs into **Weather Conditions**, **Machine setup** and **Model selection** (D34, D35). Machine setup sets the nozzle, the target spray rate (gal/acre), the target travel speed in mph, the pressure and the starting boom height. Travel speed is entered and shown in mph in every view; the simulator works in km/h and wind stays in m/s (D36). A target rate always lets the controller move pressure, speed and boom height (D42): it first tries settings within 25 % of the pressure and speed setpoints, then the nozzle's whole pressure chart and the legal speed range. Boom height can change for coverage and drift but does not change the rate. If no setting is within the tolerance, the pass runs at the closest rate it can reach and the app warns; it does not claim the target was met. The single best nozzle strategy cannot hold a rate, so a field run with it is blocked.
 
-The **Nozzle** selector lists the catalog nozzles by product code and holds the chosen nozzle for the whole field; it defaults to **TP6501**. Examples: `TP6501`, `ULDQ2006`, `PS3DQ0004`, `XR11004`, `DGX4003`. The XR simulation stays on its 110-degree catalog data. Compare strategies uses the same nozzle with no target rate.
+The **Nozzle** selector lists the catalog nozzles by product code and holds the chosen nozzle for the whole field; it defaults to **TP6501**. Examples: `TP6501`, `ULDQ2006`, `PS3DQ0004`, `XR11004`, `DGX4003`. The XR simulation stays on its 110-degree catalog data. Compare strategies has its own nozzle input, by default one nozzle per field picked by the model, and no target rate (D46).
 
 Inputs can be preset in the URL, for example `http://localhost:8501/?preset=hot_dry&mismatch=high&policy=fast&verifier=perfect`:
 
@@ -209,6 +209,7 @@ Experiments (each writes `results/<name>.json` + `.md`, figures in `experiments/
 | `experiments/plot_scenarios.py` | plots every weather preset over a pass (`scenarios.png`) |
 | `experiments/demo_screenshots.py` | screenshots of the demo app, or matplotlib stand-ins with `--static`; the browser mode is out of date (see the comment in the script) |
 | `experiments/readme_media.py` | README GIFs and screenshot (`Docs/media/`) |
+| `experiments/report_screenshots.py` | screenshots for the final report and a browser check of the app (`results/app_check.json`) |
 
 All criteria and extensions in one table: `results/scorecard.md` (written by `reports/final/build.py`).
 
@@ -260,15 +261,15 @@ reports/midterm/     midterm report (build.py -> html/pdf)
 reports/final/       final report (build.py -> html/pdf, also writes results/scorecard.md)
 Docs/                proposal, specs, decisions log, GPU training guide, NEXT_STEPS.md
 Docs/media/          README animations and screenshot (experiments/readme_media.py)
-tests/               pytest suite (567 tests; `test_app_ui.py` drives the app headless)
+tests/               pytest suite (595 tests; `test_app_ui.py` drives the app headless)
 ```
 
 ## Known issues
 
-* On the old Windows laptop, three tests that write parquet failed with a pyarrow DLL error (`test_smoke_pass`, `test_e2e_run_real_writes_logs`, `test_logs_frame_and_save`). This was laptop-specific: on the new Windows 11 machine the full suite (567 tests, 1 skipped) passes.
+* On the old Windows laptop, three tests that write parquet failed with a pyarrow DLL error (`test_smoke_pass`, `test_e2e_run_real_writes_logs`, `test_logs_frame_and_save`). This was laptop-specific: on the new Windows 11 machine the full suite (594 passed, 1 skipped) passes.
 * Timing tests (`test_render_time_under_one_second_worst_case`) can fail when the machine is busy.
 * The app was run on Streamlit 1.66 only (the version in `uv.lock`). The view tabs and the link from the replay to Section detail use features of recent Streamlit versions; the fallbacks for older versions were not run.
 * In the app, picking a section in the replay selects it in Section detail, but moving the "Section" slider does not move the replay.
 * In Compare strategies with "Read card images" off, the strategies get the true coverage as the card reading. The page states this. It is fast, but for an image reader it is not the same experiment as a Field run.
 * The app's multi-seed comparison is for exploring. It has unit tests only, and its seeds can overlap the evaluation seeds. The reported numbers come from the experiment scripts.
-* The final report (`reports/final/`) describes the app before the 2026-11-10 and 2026-11-11 changes. Its numbers are unaffected. See `Docs/NEXT_STEPS.md`.
+* The animations and the app screenshot above show the app before the 2026-11-24 merge (D45). Screenshots of the current app are in the final report and in `experiments/figures/app_*.png`.
